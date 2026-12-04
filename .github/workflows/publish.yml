@@ -22,8 +22,8 @@ jobs:
           python -m pip install --upgrade pip build twine
           pip install -e .
 
-      - name: Smoke check package import
-        run: python -c "import stream_cruise; print(stream_cruise.__version__)"
+      - name: Run stream-cruise check
+        run: python tests/test_stream.py
 
       - name: Build sdist and wheel
         run: python -m build

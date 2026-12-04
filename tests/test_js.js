@@ -6,7 +6,7 @@ function runDemo(name) {
 
   const pythonCode = [
     "from stream_cruise import enable_streaming, stream_text",
-    "enable_streaming(delay=0.03)",
+    "enable_streaming(delay=0.02)",
     `stream_text('[bold cyan]Hello ${name} from stream-cruise![/bold cyan]')`,
     "print('Python print() statement is streaming too!')",
   ].join("; ");

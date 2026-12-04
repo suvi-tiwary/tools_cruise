@@ -3,30 +3,16 @@ stream_cruise
 =============
 
 Stream Rich-styled text, print() output, and system logs character-by-character.
-
-Quick example (explicit call):
-    from stream_cruise import stream_text, antigravity_prompt
-
-    stream_text("[bold cyan]Hello, world![/bold cyan]", delay=0.03)
-    antigravity_prompt()
-
-Zero-integration example (streams all print() and logging output automatically):
-    import logging
-    from stream_cruise import enable_streaming
-
-    enable_streaming()
-    print("This print statement streams automatically!")
-    logging.warning("System logs stream automatically too!")
 """
 
-from stream_cruise.core import (
-    antigravity_prompt,
+from stream_cruise.capture import (
     disable_streaming,
     enable_streaming,
     is_streaming_enabled,
     stream_output,
-    stream_text,
 )
+from stream_cruise.prompt import antigravity_prompt
+from stream_cruise.streamer import stream_text
 
 __all__ = [
     "stream_text",

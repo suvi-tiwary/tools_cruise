@@ -138,7 +138,7 @@ class TestAntigravityPrompt(unittest.TestCase):
         buffer = io.StringIO()
         console = Console(file=buffer, force_terminal=False, color_system=None)
 
-        with patch("stream_cruise.core.Prompt.ask", return_value="Ada"):
+        with patch("stream_cruise.prompt.Prompt.ask", return_value="Ada"):
             returned_name = antigravity_prompt(delay=0, console=console)
 
         output = buffer.getvalue()
@@ -150,7 +150,7 @@ class TestAntigravityPrompt(unittest.TestCase):
         buffer = io.StringIO()
         console = Console(file=buffer, force_terminal=False, color_system=None)
 
-        with patch("stream_cruise.core.Prompt.ask", return_value="   "):
+        with patch("stream_cruise.prompt.Prompt.ask", return_value="   "):
             returned_name = antigravity_prompt(delay=0, console=console)
 
         self.assertEqual(returned_name, "Explorer")
@@ -161,7 +161,7 @@ class TestCLI(unittest.TestCase):
     """Tests for the CLI entry point."""
 
     def test_cli_with_text_argument(self) -> None:
-        with patch("stream_cruise.core.stream_text") as mock_stream:
+        with patch("stream_cruise.cli.stream_text") as mock_stream:
             exit_code = main(
                 ["Hello CLI", "--delay", "0", "--style", "bold green", "--chunk-size", "2"]
             )
@@ -176,7 +176,7 @@ class TestCLI(unittest.TestCase):
         )
 
     def test_cli_without_text_runs_prompt(self) -> None:
-        with patch("stream_cruise.core.antigravity_prompt") as mock_prompt:
+        with patch("stream_cruise.cli.antigravity_prompt") as mock_prompt:
             exit_code = main(["--delay", "0"])
 
         self.assertEqual(exit_code, 0)

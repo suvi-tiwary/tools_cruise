@@ -43,8 +43,8 @@ Repository = "https://github.com/suvi-tiwary/tools_cruise"
 Issues = "https://github.com/suvi-tiwary/tools_cruise/issues"
 
 [project.scripts]
-stream-cruise = "stream_cruise.core:main"
-stream-text = "stream_cruise.core:main"
+stream-cruise = "stream_cruise.cli:main"
+stream-text = "stream_cruise.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["stream_cruise*"]

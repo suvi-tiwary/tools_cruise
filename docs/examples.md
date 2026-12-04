@@ -2,7 +2,7 @@
 
 ## 1. Stream All System Logs & `print()` Automatically
 
-Call `enable_streaming()` once at the start of your program. Every `print()` and `logging` message after that streams automatically:
+Call `enable_streaming()` once at startup. Every `print()` and Python `logging` message streams automatically with color-coded levels:
 
 ```python
 import logging
@@ -16,19 +16,24 @@ logging.warning("Memory is at [85%]")
 logging.error("Request timed out, retrying...")
 ```
 
-To turn streaming back off later, call `disable_streaming()`:
-
-```python
-from stream_cruise import disable_streaming
-
-disable_streaming()
-```
+<div class="sc-output-wrap" data-delay="25" data-stream="Starting task...\n[bold green][INFO][/bold green] [dim cyan]root: [/dim cyan]Connected to database\n[bold yellow][WARNING][/bold yellow] [dim cyan]root: [/dim cyan]Memory is at [85%]\n[bold red][ERROR][/bold red] [dim cyan]root: [/dim cyan]Request timed out, retrying...">
+  <div class="sc-output-bar">
+    <div class="sc-output-dots">
+      <span class="sc-dot sc-dot-red"></span>
+      <span class="sc-dot sc-dot-amber"></span>
+      <span class="sc-dot sc-dot-green"></span>
+      <span>System Logs Output</span>
+    </div>
+    <button type="button" class="sc-replay-btn">Replay</button>
+  </div>
+  <div class="sc-output-screen"></div>
+</div>
 
 ---
 
 ## 2. Stream Only Inside a `with` Block
 
-If you only want streaming for one part of your script, use `stream_output()`:
+Use `stream_output()` when you want streaming only for one section of code:
 
 ```python
 import logging
@@ -43,42 +48,58 @@ with stream_output(delay=0.02, chunk_size=2):
 print("Back to normal printing.")
 ```
 
+<div class="sc-output-wrap" data-delay="24" data-stream="This prints immediately.\nThis block streams smoothly!\n[bold green][INFO][/bold green] [dim cyan]root: [/dim cyan]Step 1 complete\nBack to normal printing.">
+  <div class="sc-output-bar">
+    <div class="sc-output-dots">
+      <span class="sc-dot sc-dot-red"></span>
+      <span class="sc-dot sc-dot-amber"></span>
+      <span class="sc-dot sc-dot-green"></span>
+      <span>Block Output</span>
+    </div>
+    <button type="button" class="sc-replay-btn">Replay</button>
+  </div>
+  <div class="sc-output-screen"></div>
+</div>
+
 ---
 
 ## 3. Stream Styled Text (`stream_text`)
 
-Use `stream_text()` when you want custom Rich colors and font styles (bold, italic, underline):
+=== "Rich Markup"
 
-```python
-from stream_cruise import stream_text
+    ```python
+    from stream_cruise import stream_text
 
-stream_text(
-    "[bold cyan]Welcome![/bold cyan] [italic magenta]Streaming with colors[/italic magenta]",
-    delay=0.03,
-)
+    stream_text(
+        "[bold cyan]Welcome![/bold cyan] [italic magenta]Streaming with colors[/italic magenta]",
+        delay=0.03,
+    )
+    ```
 
-stream_text(
-    "All tests passed!",
-    delay=0.02,
-    style="bold green",
-)
-```
+=== "Base Style"
+
+    ```python
+    from stream_cruise import stream_text
+
+    stream_text("All tests passed!", delay=0.02, style="bold green")
+    ```
+
+<div class="sc-output-wrap" data-delay="28" data-stream="[bold cyan]Welcome![/bold cyan] [italic magenta]Streaming with colors[/italic magenta]\n[bold green]All tests passed![/bold green]">
+  <div class="sc-output-bar">
+    <div class="sc-output-dots">
+      <span class="sc-dot sc-dot-red"></span>
+      <span class="sc-dot sc-dot-amber"></span>
+      <span class="sc-dot sc-dot-green"></span>
+      <span>Styled Text Output</span>
+    </div>
+    <button type="button" class="sc-replay-btn">Replay</button>
+  </div>
+  <div class="sc-output-screen"></div>
+</div>
 
 ---
 
-## 4. Interactive Prompt (`antigravity_prompt`)
-
-Ask the user for their name and stream a colorful blast-off message:
-
-```python
-from stream_cruise import antigravity_prompt
-
-name = antigravity_prompt()
-```
-
----
-
-## 5. Terminal CLI Examples
+## 4. Terminal CLI Examples
 
 ```bash
 # Run the interactive prompt

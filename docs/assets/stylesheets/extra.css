@@ -1,18 +1,112 @@
-/* Custom Deep Ocean Teal + Warm Amber theme for stream-cruise */
+/* Vivid Electric Cyan + Deep Ocean + Warm Amber theme matching poster.svg */
 
 [data-md-color-scheme="slate"] {
-  --md-primary-fg-color: #0f766e;
-  --md-primary-fg-color--light: #14b8a6;
-  --md-primary-fg-color--dark: #115e59;
-  --md-accent-fg-color: #f59e0b;
-  --md-default-bg-color: #070d16;
-  --md-default-bg-color--light: #0f172a;
-  --md-code-bg-color: #0b1322;
+  --md-primary-fg-color: #0891b2;
+  --md-primary-fg-color--light: #22d3ee;
+  --md-primary-fg-color--dark: #0e7490;
+  --md-accent-fg-color: #fbbf24;
+  --md-default-bg-color: #06101a;
+  --md-default-bg-color--light: #0b1929;
+  --md-code-bg-color: #091523;
+  --md-typeset-a-color: #22d3ee;
 }
 
 [data-md-color-scheme="default"] {
-  --md-primary-fg-color: #0f766e;
-  --md-primary-fg-color--light: #14b8a6;
-  --md-primary-fg-color--dark: #115e59;
+  --md-primary-fg-color: #0891b2;
+  --md-primary-fg-color--light: #22d3ee;
+  --md-primary-fg-color--dark: #0e7490;
   --md-accent-fg-color: #d97706;
+  --md-typeset-a-color: #0e7490;
+}
+
+/* Make the 3 left-sidebar navigation items look like clean left-side tabs */
+.md-nav--primary > .md-nav__list > .md-nav__item > .md-nav__link {
+  border-radius: 8px;
+  margin: 0.2rem 0.35rem;
+  padding: 0.55rem 0.75rem;
+  font-weight: 600;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.md-nav--primary > .md-nav__list > .md-nav__item > .md-nav__link--active {
+  background: linear-gradient(90deg, rgba(8, 145, 178, 0.22), rgba(251, 191, 36, 0.12));
+  border-left: 3px solid #22d3ee;
+  color: #22d3ee !important;
+}
+
+/* Live streaming terminal output block */
+.sc-output-wrap {
+  border-radius: 12px;
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  background: #040911;
+  margin: 0.75rem 0 1.4rem;
+  overflow: hidden;
+}
+
+.sc-output-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.45rem 0.9rem;
+  background: #0a1726;
+  border-bottom: 1px solid #162a3d;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 0.78rem;
+  color: #94a3b8;
+}
+
+.sc-output-dots {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.sc-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.sc-dot-red { background: #fb7185; }
+.sc-dot-amber { background: #fbbf24; }
+.sc-dot-green { background: #34d399; }
+
+.sc-replay-btn {
+  cursor: pointer;
+  border: 1px solid rgba(34, 211, 238, 0.45);
+  background: rgba(8, 145, 178, 0.18);
+  color: #67e8f9;
+  border-radius: 6px;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.sc-replay-btn:hover {
+  background: rgba(8, 145, 178, 0.35);
+}
+
+.sc-output-screen {
+  padding: 0.9rem 1.05rem;
+  min-height: 74px;
+  font-family: "Cascadia Code", "Fira Code", monospace;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: #e2e8f0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.sc-cursor {
+  display: inline-block;
+  width: 0.55ch;
+  height: 1.05em;
+  vertical-align: text-bottom;
+  background: #22d3ee;
+  animation: sc-blink 0.85s steps(1) infinite;
+}
+
+@keyframes sc-blink {
+  50% { opacity: 0; }
 }

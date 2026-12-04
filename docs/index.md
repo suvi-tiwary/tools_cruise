@@ -2,18 +2,73 @@
 
 # What is `stream-cruise`?
 
-**`stream-cruise`** makes Python terminal output appear smoothly character-by-character—like an AI chat response—with terminal colors and font styles.
+**`stream-cruise`** makes Python terminal output appear smoothly character-by-character—just like an AI chat response—with terminal colors and font styles.
 
-Instead of rewriting every `print()` or `logging` line in your project, you can add **one line** at the top of your file and all your normal output and system logs will stream automatically.
+Instead of changing every `print()` or `logging` line across your project, add **one line** at the top of your file and your normal prints and system logs stream automatically.
 
-## Why Use It?
+<div class="grid cards" markdown>
 
-- **Easy to add:** Works with your existing `print()` and Python `logging` calls in one line.
-- **Colorful logs:** Automatically colors `INFO`, `WARNING`, `ERROR`, and `CRITICAL` logs.
-- **Rich styling:** Supports bold, italic, underline, and terminal colors.
-- **Built-in CLI:** Includes the `stream-text` command and an interactive prompt.
+-   :material-flash:{ .lg .middle } **One-Line Setup**
+
+    ---
+
+    Add `enable_streaming()` once and your existing `print()` and `logging` calls stream automatically.
+
+-   :material-palette:{ .lg .middle } **Colors & Font Styles**
+
+    ---
+
+    Supports Rich colors, bold, italic, and underline—plus colored `INFO`, `WARNING`, and `ERROR` logs.
+
+-   :material-speedometer:{ .lg .middle } **Adjustable Speed**
+
+    ---
+
+    Control speed with `delay` and `chunk_size` for slow typing or fast bulk logs.
+
+-   :material-terminal:{ .lg .middle } **Built-in CLI**
+
+    ---
+
+    Run `stream-text` directly from your terminal for quick messages or an interactive blast-off prompt.
+
+</div>
+
+## Quick Example & Live Streaming Output
+
+=== "Python Code"
+
+    ```python
+    import logging
+    from stream_cruise import enable_streaming
+
+    enable_streaming(delay=0.02)
+
+    print("Starting application...")
+    logging.info("Database connected")
+    logging.warning("Memory usage at [85%]")
+    ```
+
+=== "CLI Command"
+
+    ```bash
+    stream-text "[bold cyan]Stream Cruise[/bold cyan] [italic magenta]is live![/italic magenta]" --delay 0.02
+    ```
+
+<div class="sc-output-wrap" data-delay="28" data-stream="Starting application...\n[bold green][INFO][/bold green] [dim cyan]app: [/dim cyan]Database connected\n[bold yellow][WARNING][/bold yellow] [dim cyan]cache: [/dim cyan]Memory usage at [85%]">
+  <div class="sc-output-bar">
+    <div class="sc-output-dots">
+      <span class="sc-dot sc-dot-red"></span>
+      <span class="sc-dot sc-dot-amber"></span>
+      <span class="sc-dot sc-dot-green"></span>
+      <span>Live Terminal Output (streaming)</span>
+    </div>
+    <button type="button" class="sc-replay-btn">Replay</button>
+  </div>
+  <div class="sc-output-screen"></div>
+</div>
 
 ## Next Steps
 
 - [Getting Started](getting-started.md) — Install `stream-cruise` and run your first script.
-- [Logs & Stream Examples](examples.md) — Copy-paste examples for system logs, `print()`, styled text, and CLI usage.
+- [Logs & Stream Examples](examples.md) — See more Python & CLI streaming examples with live output.

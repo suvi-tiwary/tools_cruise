@@ -1,63 +1,42 @@
 # Getting Started
 
-## Installation
+## 1. Install `stream-cruise`
 
-Install the latest release from PyPI:
+Install from PyPI using `pip`:
 
 ```bash
 pip install stream-cruise
 ```
 
-Requires **Python 3.9+** and automatically installs `rich>=13.0.0`.
+*(Requires Python 3.9 or newer.)*
 
-## Option 1: Stream Your Entire App in One Line
+## 2. Your First Script
 
-If you already have an application full of `print()` and `logging` calls and **don't want to rewrite them everywhere**, call `enable_streaming()` once at startup:
+Create a Python file (for example `app.py`) and run:
 
 ```python
 import logging
 from stream_cruise import enable_streaming
 
+# Turn on automatic streaming for print() and logs
 enable_streaming(delay=0.02)
 
-print("All existing print() calls now stream live!")
-logging.info("Database connected")
-logging.warning("Retrying request [attempt 1/3]")
+print("Hello! Your terminal text is now streaming.")
+logging.info("Everything is working smoothly.")
 ```
 
-See [Zero-Integration Logs](zero-integration.md) for scoped `with stream_output():` usage and advanced options.
+Run it:
 
-## Option 2: Stream Individual Rich Messages
-
-Use `stream_text()` whenever you want full Rich markup control (`[bold]`, `[italic]`, `[underline]`, colors):
-
-```python
-from stream_cruise import stream_text
-
-stream_text(
-    "[bold cyan]Building[/bold cyan] [italic magenta]release package...[/italic magenta]",
-    delay=0.03,
-)
-
-# Apply a base style to plain text
-stream_text("All checks passed!", delay=0.02, style="bold green")
+```bash
+python app.py
 ```
 
-### Tuning Speed with `chunk_size`
+## 3. Try the Built-In CLI
 
-For longer outputs or logs, increase `chunk_size` (added in `v0.2.0`) to emit multiple characters per tick:
+Once installed, you can also run `stream-cruise` directly from your terminal:
 
-```python
-stream_text("Streaming a long report smoothly...", delay=0.015, chunk_size=3)
+```bash
+stream-text
 ```
 
-## Option 3: Interactive Astronaut Prompt
-
-Run the built-in interactive prompt from Python or the terminal:
-
-```python
-from stream_cruise import antigravity_prompt
-
-name = antigravity_prompt()
-print(f"Welcome aboard, {name}!")
-```
+This starts the interactive greeting prompt and streams a colorful blast-off message.

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 440" width="1200" height="440" role="img" aria-label="stream-cruise by tools-cruise poster">
+  <defs>
+    <linearGradient id="posterBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#06131f" />
+      <stop offset="50%" stop-color="#0b2938" />
+      <stop offset="100%" stop-color="#113b3a" />
+    </linearGradient>
+    <linearGradient id="posterTitle" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2dd4bf" />
+      <stop offset="55%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#fbbf24" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="440" rx="22" fill="url(#posterBg)" />
+  <rect x="24" y="24" width="1152" height="392" rx="16" fill="none" stroke="#1e3a4c" stroke-width="1.5" />
+
+  <!-- Top badge -->
+  <rect x="64" y="56" width="210" height="32" rx="16" fill="#0d2536" stroke="#2dd4bf" stroke-width="1.2" />
+  <text x="169" y="77" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="14" font-weight="700" fill="#5eead4">
+    TOOLS-CRUISE PACKAGE
+  </text>
+
+  <!-- Left column: Title & simple pitch -->
+  <text x="64" y="155" font-family="'Segoe UI', Inter, sans-serif" font-size="68" font-weight="800" fill="url(#posterTitle)" letter-spacing="-1">
+    stream-cruise
+  </text>
+  <text x="64" y="205" font-family="'Segoe UI', Inter, sans-serif" font-size="24" font-weight="500" fill="#e2e8f0">
+    Stream Python text, print(), and system logs
+  </text>
+  <text x="64" y="238" font-family="'Segoe UI', Inter, sans-serif" font-size="24" font-weight="500" fill="#e2e8f0">
+    smoothly in your terminal with colors.
+  </text>
+
+  <!-- Install pill -->
+  <rect x="64" y="276" width="335" height="46" rx="12" fill="#040911" stroke="#2dd4bf" stroke-width="1.5" />
+  <text x="86" y="305" font-family="'Cascadia Code', monospace" font-size="18" fill="#5eead4">
+    $ pip install stream-cruise
+  </text>
+
+  <!-- Feature pills -->
+  <rect x="64" y="344" width="138" height="30" rx="8" fill="#0d2536" />
+  <text x="133" y="364" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="13" font-weight="600" fill="#38bdf8">Auto print() hook</text>
+  <rect x="214" y="344" width="144" height="30" rx="8" fill="#0d2536" />
+  <text x="286" y="364" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="13" font-weight="600" fill="#34d399">Colored system logs</text>
+  <rect x="370" y="344" width="128" height="30" rx="8" fill="#0d2536" />
+  <text x="434" y="364" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="13" font-weight="600" fill="#fbbf24">Built-in CLI</text>
+
+  <!-- Right column: Terminal poster preview -->
+  <rect x="600" y="64" width="536" height="312" rx="14" fill="#040911" stroke="#1e3a4c" stroke-width="1.8" />
+  <circle cx="628" cy="92" r="6.5" fill="#fb7185" />
+  <circle cx="650" cy="92" r="6.5" fill="#fbbf24" />
+  <circle cx="672" cy="92" r="6.5" fill="#34d399" />
+  <text x="700" y="97" font-family="'Segoe UI', sans-serif" font-size="13" fill="#64748b">python app.py</text>
+  <line x1="600" y1="114" x2="1136" y2="114" stroke="#162838" stroke-width="1" />
+
+  <text x="628" y="150" font-family="'Cascadia Code', monospace" font-size="15" fill="#94a3b8">from stream_cruise import enable_streaming</text>
+  <text x="628" y="176" font-family="'Cascadia Code', monospace" font-size="15" fill="#2dd4bf">enable_streaming(delay=0.02)</text>
+
+  <text x="628" y="220" font-family="'Cascadia Code', monospace" font-size="15" fill="#e2e8f0">Starting application...</text>
+  <text x="628" y="252" font-family="'Cascadia Code', monospace" font-size="15" font-weight="700" fill="#34d399">[INFO]</text>
+  <text x="696" y="252" font-family="'Cascadia Code', monospace" font-size="15" fill="#cbd5e1">app: Database connected</text>
+  <text x="628" y="284" font-family="'Cascadia Code', monospace" font-size="15" font-weight="700" fill="#fbbf24">[WARNING]</text>
+  <text x="724" y="284" font-family="'Cascadia Code', monospace" font-size="15" fill="#cbd5e1">cache: Memory at [85%]</text>
+  <text x="628" y="316" font-family="'Cascadia Code', monospace" font-size="15" font-weight="700" fill="#fb7185">[ERROR]</text>
+  <text x="706" y="316" font-family="'Cascadia Code', monospace" font-size="15" fill="#cbd5e1">api: Retrying request...</text>
+  <text x="628" y="350" font-family="'Cascadia Code', monospace" font-size="15" font-weight="700" fill="#38bdf8">BLAST OFF! _</text>
+</svg>

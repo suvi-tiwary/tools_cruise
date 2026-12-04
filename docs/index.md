@@ -3,19 +3,46 @@
   <p>Zero-integration Rich text, <code>print()</code>, and Python system log streaming in the terminal.</p>
   <div class="sc-actions">
     <a href="getting-started/" class="md-button md-button--primary">Get Started</a>
-    <a href="playground/" class="md-button">Try Live Playground</a>
+    <a href="playground/" class="md-button">Live Playground</a>
     <a href="https://pypi.org/project/stream-cruise/" class="md-button">PyPI Package</a>
   </div>
 </div>
 
-![stream-cruise architecture](assets/images/overview.svg)
+<div class="grid cards" markdown>
 
-## Why `stream-cruise`?
+-   :material-flash:{ .lg .middle } **Zero-Integration Logs**
 
-- **Zero-integration mode:** Add a single `enable_streaming()` call at startup and every `print()` and Python `logging` record streams live—without rewriting your existing codebase.
-- **Color-coded system logs:** `DEBUG`, `INFO`, `WARNING`, `ERROR`, and `CRITICAL` logs stream with Rich level colors and safely ignore raw brackets like `[0]` or `[INFO]`.
-- **Fast `O(n)` span engine (`v0.2.0`):** Emits ANSI codes once per styled segment rather than per character, includes a `delay=0` fast path, and supports `chunk_size` for bulk logs.
-- **Interactive CLI included:** Ships with `antigravity_prompt()` and ready-to-use `stream-text` / `stream-cruise` terminal commands.
+    ---
+
+    Add one line (`enable_streaming()`) at startup to stream every `print()` and `logging` message automatically.
+
+    [:octicons-arrow-right-24: Zero-integration guide](zero-integration.md)
+
+-   :material-speedometer:{ .lg .middle } **Fast `O(n)` Span Engine**
+
+    ---
+
+    Emits ANSI escape sequences once per styled span instead of per character, with `chunk_size` speed tuning.
+
+    [:octicons-arrow-right-24: Architecture & engine](architecture.md)
+
+-   :material-console-line:{ .lg .middle } **Live Terminal Playground**
+
+    ---
+
+    Test Rich colors, `chunk_size`, simulated system logs, and `antigravity_prompt()` directly in your browser.
+
+    [:octicons-arrow-right-24: Open playground](playground.md)
+
+-   :material-terminal:{ .lg .middle } **Built-in CLI & Prompt**
+
+    ---
+
+    Run `stream-text` from any shell to stream styled messages or launch the interactive astronaut prompt.
+
+    [:octicons-arrow-right-24: CLI reference](cli.md)
+
+</div>
 
 ## Quick Install
 
@@ -23,7 +50,10 @@
 pip install stream-cruise
 ```
 
-=== "Zero-Integration Logs"
+!!! info "Package name vs. GitHub repository"
+    Install from PyPI using **`pip install stream-cruise`** (Python import: `from stream_cruise import enable_streaming, stream_text`). The GitHub repo is `tools_cruise`.
+
+=== "Zero-Integration Mode"
 
     ```python
     import logging

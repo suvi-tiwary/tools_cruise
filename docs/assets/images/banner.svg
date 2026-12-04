@@ -1,47 +1,42 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="stream-cruise banner">
   <defs>
     <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0b1026" />
-      <stop offset="55%" stop-color="#1a1744" />
-      <stop offset="100%" stop-color="#11284b" />
+      <stop offset="0%" stop-color="#06131f" />
+      <stop offset="55%" stop-color="#0b2938" />
+      <stop offset="100%" stop-color="#113b3a" />
     </linearGradient>
     <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#38bdf8" />
-      <stop offset="50%" stop-color="#a78bfa" />
-      <stop offset="100%" stop-color="#f472b6" />
+      <stop offset="0%" stop-color="#2dd4bf" />
+      <stop offset="55%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#fbbf24" />
     </linearGradient>
     <linearGradient id="waveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.7" />
-      <stop offset="50%" stop-color="#818cf8" stop-opacity="0.8" />
-      <stop offset="100%" stop-color="#fb7185" stop-opacity="0.7" />
+      <stop offset="0%" stop-color="#14b8a6" stop-opacity="0.8" />
+      <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.8" />
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.8" />
     </linearGradient>
   </defs>
 
   <rect width="1200" height="320" rx="20" fill="url(#bg)" />
-  <rect x="24" y="24" width="1152" height="272" rx="14" fill="none" stroke="#334155" stroke-width="1.5" opacity="0.65" />
+  <rect x="24" y="24" width="1152" height="272" rx="14" fill="none" stroke="#1e3a4c" stroke-width="1.5" opacity="0.8" />
 
-  <!-- Decorative terminal window dots -->
   <circle cx="58" cy="54" r="7" fill="#fb7185" />
   <circle cx="82" cy="54" r="7" fill="#fbbf24" />
   <circle cx="106" cy="54" r="7" fill="#34d399" />
 
-  <!-- Subtle flowing wave -->
   <path d="M 40 245 Q 240 205 440 245 T 840 245 T 1160 235" fill="none" stroke="url(#waveGrad)" stroke-width="3" />
-  <path d="M 40 262 Q 260 225 480 262 T 900 262 T 1160 255" fill="none" stroke="#38bdf8" stroke-width="1.5" opacity="0.3" />
+  <path d="M 40 262 Q 260 225 480 262 T 900 262 T 1160 255" fill="none" stroke="#2dd4bf" stroke-width="1.5" opacity="0.3" />
 
-  <!-- Main Title -->
   <text x="600" y="138" text-anchor="middle" font-family="'Segoe UI', Inter, system-ui, sans-serif" font-size="72" font-weight="800" fill="url(#titleGrad)" letter-spacing="-1">
     stream-cruise
   </text>
 
-  <!-- Tagline -->
   <text x="600" y="185" text-anchor="middle" font-family="'Segoe UI', Inter, system-ui, sans-serif" font-size="24" font-weight="500" fill="#e2e8f0">
     Zero-integration Rich text, print(), and system log streaming in Python
   </text>
 
-  <!-- Install pill -->
-  <rect x="435" y="206" width="330" height="38" rx="19" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" />
-  <text x="600" y="231" text-anchor="middle" font-family="'Cascadia Code', 'Fira Code', monospace" font-size="17" fill="#67e8f9">
+  <rect x="435" y="206" width="330" height="38" rx="19" fill="#07131e" stroke="#2dd4bf" stroke-width="1.5" />
+  <text x="600" y="231" text-anchor="middle" font-family="'Cascadia Code', 'Fira Code', monospace" font-size="17" fill="#5eead4">
     $ pip install stream-cruise
   </text>
 </svg>

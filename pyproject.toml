@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stream-cruise"
-version = "0.1.0"
-description = "Stream Rich-styled text, print output, and system logs character-by-character in the terminal."
+version = "0.2.0"
+description = "Zero-integration Rich text, print(), and system log streaming in Python."
 readme = "README.md"
 authors = [
     { name = "Suvi Tiwary", email = "suvikumari345@gmail.com" },
@@ -16,7 +16,7 @@ dependencies = [
     "rich>=13.0.0",
 ]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Environment :: Console",
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
@@ -29,6 +29,11 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
     "Topic :: Terminals",
 ]
+
+[project.urls]
+Homepage = "https://github.com/suvi-tiwary/tools_cruise"
+Repository = "https://github.com/suvi-tiwary/tools_cruise"
+Issues = "https://github.com/suvi-tiwary/tools_cruise/issues"
 
 [project.scripts]
 stream-cruise = "stream_cruise.core:main"

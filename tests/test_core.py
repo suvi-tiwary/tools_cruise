@@ -8,7 +8,7 @@ import io
 import logging
 import sys
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from unittest.mock import patch
 
 from rich.console import Console
@@ -18,6 +18,7 @@ from stream_cruise import (
     antigravity_prompt,
     disable_streaming,
     enable_streaming,
+    is_streaming_enabled,
     stream_output,
     stream_text,
 )
@@ -28,7 +29,7 @@ class TestStreamText(unittest.TestCase):
     """Tests for character-by-character text streaming."""
 
     def test_version_is_defined(self) -> None:
-        self.assertEqual(__version__, "0.1.0")
+        self.assertEqual(__version__, "0.2.0")
 
     def test_streams_plain_and_markup_text(self) -> None:
         buffer = io.StringIO()
@@ -41,6 +42,29 @@ class TestStreamText(unittest.TestCase):
         )
 
         self.assertEqual(buffer.getvalue(), "Hello World\n")
+
+    def test_streams_with_delay_and_chunk_size(self) -> None:
+        buffer = io.StringIO()
+        console = Console(file=buffer, force_terminal=False, color_system=None)
+
+        stream_text(
+            "[bold green]Streamed[/bold green]!",
+            delay=0.001,
+            chunk_size=3,
+            console=console,
+        )
+
+        self.assertEqual(buffer.getvalue(), "Streamed!\n")
+
+    def test_preserves_ansi_codes_per_span(self) -> None:
+        buffer = io.StringIO()
+        console = Console(file=buffer, force_terminal=True, color_system="truecolor")
+
+        stream_text("[bold cyan]Hi[/bold cyan]", delay=0.001, console=console)
+
+        rendered = buffer.getvalue()
+        self.assertIn("Hi", rendered)
+        self.assertIn("\x1b[", rendered)
 
     def test_no_markup_prints_literal_brackets(self) -> None:
         buffer = io.StringIO()
@@ -62,9 +86,13 @@ class TestStreamText(unittest.TestCase):
         with self.assertRaises(ValueError):
             stream_text("Hello", delay=-0.1)
 
+    def test_invalid_chunk_size_raises_value_error(self) -> None:
+        with self.assertRaises(ValueError):
+            stream_text("Hello", chunk_size=0)
+
 
 class TestGlobalStreamingAndLogs(unittest.TestCase):
-    """Tests for zero-integration stdout and system logging capture."""
+    """Tests for zero-integration stdout, stderr, and system logging capture."""
 
     def tearDown(self) -> None:
         disable_streaming()
@@ -73,25 +101,34 @@ class TestGlobalStreamingAndLogs(unittest.TestCase):
         buffer = io.StringIO()
         logger = logging.getLogger("demo.worker")
 
+        self.assertFalse(is_streaming_enabled())
         with redirect_stdout(buffer):
             with stream_output(delay=0, log_level=logging.INFO):
+                self.assertTrue(is_streaming_enabled())
                 print("Regular print works [0]")
                 logger.info("System startup complete")
                 logger.warning("Low fuel warning")
+        self.assertFalse(is_streaming_enabled())
 
         output = buffer.getvalue()
         self.assertIn("Regular print works [0]", output)
         self.assertIn("[INFO] demo.worker: System startup complete", output)
         self.assertIn("[WARNING] demo.worker: Low fuel warning", output)
 
-    def test_disable_streaming_restores_stdout(self) -> None:
-        original = sys.stdout
-        buffer = io.StringIO()
-        with redirect_stdout(buffer):
-            enable_streaming(delay=0)
-            self.assertIsNot(sys.stdout, original)
+    def test_capture_stderr_and_restore(self) -> None:
+        out_buf = io.StringIO()
+        err_buf = io.StringIO()
+        orig_out = sys.stdout
+        orig_err = sys.stderr
+
+        with redirect_stdout(out_buf), redirect_stderr(err_buf):
+            enable_streaming(delay=0, capture_stderr=True)
+            sys.stderr.write("Err line\n")
             disable_streaming()
-        self.assertIs(sys.stdout, original)
+
+        self.assertIs(sys.stdout, orig_out)
+        self.assertIs(sys.stderr, orig_err)
+        self.assertIn("Err line", err_buf.getvalue())
 
 
 class TestAntigravityPrompt(unittest.TestCase):
@@ -125,7 +162,9 @@ class TestCLI(unittest.TestCase):
 
     def test_cli_with_text_argument(self) -> None:
         with patch("stream_cruise.core.stream_text") as mock_stream:
-            exit_code = main(["Hello CLI", "--delay", "0", "--style", "bold green"])
+            exit_code = main(
+                ["Hello CLI", "--delay", "0", "--style", "bold green", "--chunk-size", "2"]
+            )
 
         self.assertEqual(exit_code, 0)
         mock_stream.assert_called_once_with(
@@ -133,6 +172,7 @@ class TestCLI(unittest.TestCase):
             delay=0.0,
             style="bold green",
             markup=True,
+            chunk_size=2,
         )
 
     def test_cli_without_text_runs_prompt(self) -> None:

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 260" width="1200" height="260" role="img" aria-label="How stream-cruise works">
+  <defs>
+    <linearGradient id="cardBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#1e1b4b" />
+    </linearGradient>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#38bdf8" />
+    </marker>
+  </defs>
+
+  <rect width="1200" height="260" rx="16" fill="url(#cardBg)" />
+
+  <!-- Step 1 -->
+  <rect x="42" y="45" width="320" height="170" rx="12" fill="#131c36" stroke="#38bdf8" stroke-width="2" />
+  <text x="202" y="85" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#38bdf8">1. ONE-LINE SETUP</text>
+  <text x="202" y="122" text-anchor="middle" font-family="'Cascadia Code', monospace" font-size="18" fill="#f8fafc">enable_streaming()</text>
+  <text x="202" y="156" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="15" fill="#94a3b8">Hooks print() and logging</text>
+  <text x="202" y="180" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="15" fill="#94a3b8">with zero app rewrites</text>
+
+  <!-- Arrow 1 -->
+  <line x1="374" y1="130" x2="426" y2="130" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrow)" />
+
+  <!-- Step 2 -->
+  <rect x="440" y="45" width="320" height="170" rx="12" fill="#1b1840" stroke="#a78bfa" stroke-width="2" />
+  <text x="600" y="85" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#a78bfa">2. SPAN ENGINE (O(n))</text>
+  <text x="600" y="122" text-anchor="middle" font-family="'Cascadia Code', monospace" font-size="18" fill="#f8fafc">Rich Segments + Chunks</text>
+  <text x="600" y="156" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="15" fill="#94a3b8">Preserves bold, italic &amp; color</text>
+  <text x="600" y="180" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="15" fill="#94a3b8">Safe on [0] &amp; raw log brackets</text>
+
+  <!-- Arrow 2 -->
+  <line x1="772" y1="130" x2="824" y2="130" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrow)" />
+
+  <!-- Step 3 -->
+  <rect x="838" y="45" width="320" height="170" rx="12" fill="#23163b" stroke="#f472b6" stroke-width="2" />
+  <text x="998" y="85" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#f472b6">3. LIVE TERMINAL UI</text>
+  <text x="998" y="122" text-anchor="middle" font-family="'Cascadia Code', monospace" font-size="18" fill="#34d399">[INFO] Ready to launch_</text>
+  <text x="998" y="156" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="15" fill="#94a3b8">Smooth character streaming</text>
+  <text x="998" y="180" text-anchor="middle" font-family="'Segoe UI', sans-serif" font-size="15" fill="#94a3b8">+ interactive CLI prompts</text>
+</svg>

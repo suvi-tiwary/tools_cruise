@@ -1,0 +1,79 @@
+site_name: stream-cruise
+site_description: Zero-integration Rich text, print(), and system log streaming in Python.
+site_url: https://suvi-tiwary.github.io/tools_cruise/
+repo_url: https://github.com/suvi-tiwary/tools_cruise
+repo_name: suvi-tiwary/tools_cruise
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  logo: assets/images/logo.svg
+  favicon: assets/images/logo.svg
+  features:
+    - navigation.tabs
+    - navigation.indexes
+    - navigation.top
+    - content.code.copy
+    - content.tabs.link
+    - search.highlight
+    - search.suggest
+  palette:
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: cyan
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: cyan
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [.]
+          options:
+            docstring_style: google
+            show_source: true
+            show_root_heading: true
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - tables
+
+nav:
+  - Home: index.md
+  - Getting Started: getting-started.md
+  - Zero-Integration Logs: zero-integration.md
+  - Live Playground: playground.md
+  - CLI Reference: cli.md
+  - API Reference: api.md
+
+extra_css:
+  - assets/stylesheets/extra.css
+
+extra_javascript:
+  - assets/javascripts/playground.js
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/suvi-tiwary/tools_cruise
+    - icon: fontawesome/brands/python
+      link: https://pypi.org/project/stream-cruise/

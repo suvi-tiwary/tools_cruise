@@ -14,6 +14,9 @@ env/
 build/
 dist/
 
+# Docs build output
+site/
+
 # Test & tool caches
 .pytest_cache/
 .mypy_cache/

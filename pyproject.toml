@@ -30,8 +30,15 @@ classifiers = [
     "Topic :: Terminals",
 ]
 
+[project.optional-dependencies]
+docs = [
+    "mkdocs-material>=9.5.0",
+    "mkdocstrings[python]>=0.26.0",
+]
+
 [project.urls]
-Homepage = "https://github.com/suvi-tiwary/tools_cruise"
+Homepage = "https://suvi-tiwary.github.io/tools_cruise/"
+Documentation = "https://suvi-tiwary.github.io/tools_cruise/"
 Repository = "https://github.com/suvi-tiwary/tools_cruise"
 Issues = "https://github.com/suvi-tiwary/tools_cruise/issues"
 
@@ -41,4 +48,4 @@ stream-text = "stream_cruise.core:main"
 
 [tool.setuptools.packages.find]
 include = ["stream_cruise*"]
-exclude = ["tests*"]
+exclude = ["tests*", "docs*"]

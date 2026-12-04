@@ -1,19 +1,40 @@
 """
-Text and Rich-style streaming utilities.
+Text, event-stream, and async-stream utilities powered by Rich.
 
 Pipeline:
-    raw string -> _parse_rich_text() -> stream_rich_text() -> terminal output
+    str | sync event stream  -> parse_rich_text() -> stream_rich_text()
+    async event stream       -> _stream_async_events() (uses await asyncio.sleep)
 """
 
 from __future__ import annotations
 
+import asyncio
+import threading
 import time
-from typing import Optional
+from collections.abc import AsyncIterable, Iterable
+from typing import Any, Coroutine, Optional, Union
 
 from rich.console import Console
 from rich.errors import MarkupError
 from rich.style import Style
 from rich.text import Text
+
+# Prevents interleaved characters when multiple threads or async tasks write at once.
+_output_lock = threading.RLock()
+
+StreamSource = Union[str, dict[str, Any], Iterable[Any], AsyncIterable[Any]]
+
+
+def extract_event_text(item: Any) -> str:
+    """Extract printable text from a raw chunk or an event dictionary."""
+    if isinstance(item, str):
+        return item
+    if isinstance(item, dict):
+        for key in ("text", "message", "data", "content", "delta"):
+            value = item.get(key)
+            if value is not None:
+                return str(value)
+    return str(item)
 
 
 def parse_rich_text(
@@ -59,20 +80,56 @@ def stream_rich_text(
     if chunk_size < 1:
         raise ValueError("chunk_size must be at least 1")
 
-    if delay == 0:
-        console.print(rich_text, end=end, highlight=False, soft_wrap=True)
-        console.file.flush()
-        return
-
-    if console.legacy_windows and console.file.isatty():
-        plain_len = len(rich_text)
-        for index in range(0, plain_len, chunk_size):
-            chunk_slice = rich_text[index : index + chunk_size]
-            console.print(chunk_slice, end="", highlight=False, soft_wrap=True)
+    with _output_lock:
+        if delay == 0:
+            console.print(rich_text, end=end, highlight=False, soft_wrap=True)
             console.file.flush()
-            time.sleep(delay)
+            return
+
+        if console.legacy_windows and console.file.isatty():
+            plain_len = len(rich_text)
+            for index in range(0, plain_len, chunk_size):
+                chunk_slice = rich_text[index : index + chunk_size]
+                console.print(chunk_slice, end="", highlight=False, soft_wrap=True)
+                console.file.flush()
+                time.sleep(delay)
+            if end:
+                console.file.write(end)
+                console.file.flush()
+            return
+
+        for segment in rich_text.render(console):
+            if segment.control or not segment.text:
+                continue
+
+            prefix, suffix = _style_affixes(segment.style, console)
+            text = segment.text
+            if prefix:
+                console.file.write(prefix)
+            for index in range(0, len(text), chunk_size):
+                console.file.write(text[index : index + chunk_size])
+                console.file.flush()
+                time.sleep(delay)
+            if suffix:
+                console.file.write(suffix)
+                console.file.flush()
+
         if end:
             console.file.write(end)
+            console.file.flush()
+
+
+async def _stream_async_rich_text(
+    rich_text: Text,
+    delay: float,
+    end: str,
+    console: Console,
+    chunk_size: int,
+) -> None:
+    """Async counterpart of ``stream_rich_text`` using non-blocking ``asyncio.sleep``."""
+    if delay == 0 or (console.legacy_windows and console.file.isatty()):
+        with _output_lock:
+            console.print(rich_text, end=end, highlight=False, soft_wrap=True)
             console.file.flush()
         return
 
@@ -83,22 +140,58 @@ def stream_rich_text(
         prefix, suffix = _style_affixes(segment.style, console)
         text = segment.text
         if prefix:
-            console.file.write(prefix)
+            with _output_lock:
+                console.file.write(prefix)
+                console.file.flush()
+
         for index in range(0, len(text), chunk_size):
-            console.file.write(text[index : index + chunk_size])
-            console.file.flush()
-            time.sleep(delay)
+            with _output_lock:
+                console.file.write(text[index : index + chunk_size])
+                console.file.flush()
+            await asyncio.sleep(delay)
+
         if suffix:
-            console.file.write(suffix)
-            console.file.flush()
+            with _output_lock:
+                console.file.write(suffix)
+                console.file.flush()
 
     if end:
-        console.file.write(end)
-        console.file.flush()
+        with _output_lock:
+            console.file.write(end)
+            console.file.flush()
+
+
+async def _stream_async_events(
+    events: AsyncIterable[Any],
+    delay: float,
+    style: Optional[str],
+    markup: bool,
+    end: str,
+    chunk_size: int,
+    console: Console,
+) -> None:
+    """Consume an async event stream and stream each event chunk without blocking."""
+    async for item in events:
+        chunk = extract_event_text(item)
+        if not chunk:
+            continue
+        rich_text = parse_rich_text(chunk, style=style, markup=markup)
+        await _stream_async_rich_text(
+            rich_text,
+            delay=delay,
+            end="",
+            console=console,
+            chunk_size=chunk_size,
+        )
+
+    if end:
+        with _output_lock:
+            console.file.write(end)
+            console.file.flush()
 
 
 def stream_text(
-    text: str,
+    text: StreamSource,
     delay: float = 0.03,
     style: Optional[str] = None,
     *,
@@ -106,14 +199,15 @@ def stream_text(
     end: str = "\n",
     chunk_size: int = 1,
     console: Optional[Console] = None,
-) -> None:
+) -> Optional[Coroutine[Any, Any, None]]:
     """
-    Stream text character-by-character in the terminal using Rich colors and fonts.
+    Stream a string, sync event stream, or async event stream in the terminal.
 
     Args:
-        text: The text to print. Supports Rich markup like ``[bold cyan]hi[/bold cyan]``.
+        text: A string (with optional Rich markup), a sync iterable/generator of
+            text chunks or event dicts, or an async iterable/generator (``await`` it).
         delay: Pause in seconds between streamed chunks (must be 0 or greater).
-        style: Optional base Rich style applied to the whole message (e.g. ``"italic green"``).
+        style: Optional base Rich style applied to the output (e.g. ``"italic green"``).
         markup: If True, interpret Rich ``[...]`` tags; if False, print brackets literally.
         end: Text printed after streaming finishes (defaults to a newline).
         chunk_size: Number of characters written per tick (default 1; increase for faster logs).
@@ -127,7 +221,38 @@ def stream_text(
     from stream_cruise.capture import get_output_console
 
     target_console = get_output_console(console)
-    rich_text = parse_rich_text(text, style=style, markup=markup)
+
+    if isinstance(text, AsyncIterable):
+        return _stream_async_events(
+            text,
+            delay=delay,
+            style=style,
+            markup=markup,
+            end=end,
+            chunk_size=chunk_size,
+            console=target_console,
+        )
+
+    if isinstance(text, Iterable) and not isinstance(text, (str, bytes, dict)):
+        for item in text:
+            chunk = extract_event_text(item)
+            if not chunk:
+                continue
+            rich_text = parse_rich_text(chunk, style=style, markup=markup)
+            stream_rich_text(
+                rich_text,
+                delay=delay,
+                end="",
+                console=target_console,
+                chunk_size=chunk_size,
+            )
+        if end:
+            with _output_lock:
+                target_console.file.write(end)
+                target_console.file.flush()
+        return None
+
+    rich_text = parse_rich_text(extract_event_text(text), style=style, markup=markup)
     stream_rich_text(
         rich_text,
         delay=delay,
@@ -135,3 +260,4 @@ def stream_text(
         console=target_console,
         chunk_size=chunk_size,
     )
+    return None

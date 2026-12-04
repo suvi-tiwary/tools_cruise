@@ -29,7 +29,7 @@ class TestStreamText(unittest.TestCase):
     """Tests for character-by-character text streaming."""
 
     def test_version_is_defined(self) -> None:
-        self.assertEqual(__version__, "0.2.0")
+        self.assertEqual(__version__, "0.2.1")
 
     def test_streams_plain_and_markup_text(self) -> None:
         buffer = io.StringIO()

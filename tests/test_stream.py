@@ -11,7 +11,7 @@ def test_app():
     logging.warning("System log WARNING is working!")
 
     disable_streaming()
-    stream_text("[bold cyan]Stream Cruise is working![/bold cyan]", delay=0.02)
+    stream_text("Stream Cruise is working!", delay=0.02)
 
 
 if __name__ == "__main__":

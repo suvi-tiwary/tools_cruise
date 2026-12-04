@@ -76,7 +76,41 @@ with stream_output(delay=0.02, chunk_size=2):
     print("Only this block streams!")
 ```
 
-### 3. Stream Styled Text & Interactive Prompt
+### 3. Event Streams & Async Streams
+
+Use the same `stream_text()` and `enable_streaming()` functions for generator event streams and `asyncio` apps:
+
+```python
+import asyncio
+from stream_cruise import enable_streaming, stream_text
+
+# 1) Sync event stream (generator or event dicts)
+def events():
+    yield {"message": "[bold yellow]Step 1:[/bold yellow] Loading...\n"}
+    yield {"message": "[bold green]Step 2:[/bold green] Ready!\n"}
+
+stream_text(events(), delay=0.02)
+
+# 2) Async function prints & logs (non-blocking with background=True)
+enable_streaming(delay=0.02, background=True)
+
+async def fetch_data():
+    print("Connecting to server...")
+    await asyncio.sleep(1)
+    print("Done!")
+
+asyncio.run(fetch_data())
+
+# 3) Async event generator
+async def token_stream():
+    for word in ["Async ", "streaming ", "works!"]:
+        await asyncio.sleep(0.05)
+        yield word
+
+asyncio.run(stream_text(token_stream(), delay=0.02))
+```
+
+### 4. Stream Styled Text & Interactive Prompt
 
 ```python
 from stream_cruise import antigravity_prompt, stream_text
@@ -85,7 +119,7 @@ stream_text("[bold cyan]Stream Cruise[/bold cyan] [italic magenta]is live![/ital
 antigravity_prompt()
 ```
 
-### 4. Terminal CLI
+### 5. Terminal CLI
 
 ```bash
 # Interactive blast-off prompt

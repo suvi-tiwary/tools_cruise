@@ -1,47 +1,37 @@
+# 🚀 Stream Cruise
+
+### Make your Python terminal output come alive.
+
+Stream Cruise makes your Python terminal output appear smoothly, as your program runs. It works with your existing `print()` statements and Python logs, so you don't need to rewrite your code.
+
 <p align="center">
+  <a href="https://pypi.org/project/stream-cruise/">
+    <img src="https://img.shields.io/pypi/v/stream-cruise?color=B65E3C&style=flat-square" alt="PyPI version">
+  </a>
+  <a href="https://pypi.org/project/stream-cruise/">
+    <img src="https://img.shields.io/pypi/dm/stream-cruise?color=78845A&style=flat-square" alt="Downloads">
+  </a>
+  <a href="LICENSE">
+    <img src="https://img.shields.io/github/license/suvi-tiwary/tools_cruise?color=E9B16C&style=flat-square" alt="License">
+  </a>
   <a href="https://github.com/suvi-tiwary/tools_cruise">
-    <img src="https://raw.githubusercontent.com/suvi-tiwary/tools_cruise/main/docs/assets/images/banner.svg" alt="stream-cruise: zero-integration Rich text, print(), and system log streaming in Python" width="100%">
+    <img src="https://img.shields.io/github/stars/suvi-tiwary/tools_cruise?style=flat-square&color=B65E3C" alt="GitHub stars">
   </a>
 </p>
 
 <p align="center">
-  <a href="https://pypi.org/project/stream-cruise/"><img src="https://img.shields.io/pypi/v/stream-cruise?color=06b6d4&label=pypi" alt="PyPI version"></a>
-  <a href="https://pypi.org/project/stream-cruise/"><img src="https://img.shields.io/pypi/pyversions/stream-cruise?color=6366f1" alt="Python versions"></a>
-  <a href="https://github.com/suvi-tiwary/tools_cruise/actions/workflows/publish.yml"><img src="https://github.com/suvi-tiwary/tools_cruise/actions/workflows/publish.yml/badge.svg" alt="Release & Publish"></a>
-  <a href="https://github.com/suvi-tiwary/tools_cruise/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-ec4899.svg" alt="License: MIT"></a>
+  <a href="https://suvi-tiwary.github.io/tools_cruise/">Documentation</a> ·
+  <a href="#-quick-start">Quick Start</a> ·
+  <a href="#-features">Features</a> ·
+  <a href="#-cli-commands">CLI</a> ·
+  <a href="#-contributing">Contributing</a>
 </p>
-
-<p align="center">
-  <a href="#why-stream-cruise"><b>Features</b></a> ·
-  <a href="#quick-start">Quick Start</a> ·
-  <a href="#how-it-works-for-users">How It Works</a> ·
-  <a href="#cli-reference">CLI</a> ·
-  <a href="https://pypi.org/project/stream-cruise/">PyPI</a>
-</p>
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/suvi-tiwary/tools_cruise/main/docs/assets/images/overview.svg" alt="stream-cruise architecture: enable_streaming() -> O(n) Rich Span Engine -> Live Terminal UI" width="100%">
-</p>
-
-## Why stream-cruise?
-
-- **Zero-integration global streaming.** Add one line (`enable_streaming()`) at the top of your script and every `print()` and Python `logging` record streams live—no rewriting call sites across your project.
-- **Color-coded system logs.** `DEBUG`, `INFO`, `WARNING`, `ERROR`, and `CRITICAL` records stream automatically with Rich colors while safely handling raw brackets like `[0]` or `[/path]`.
-- **Fast `O(n)` span engine (`v0.2.0`).** Renders Rich styles once per styled span instead of per character, includes a zero-delay fast path, and supports `chunk_size` for ultra-smooth bulk logs.
-- **Rich colors & font styles.** Full support for `[bold]`, `[italic]`, `[underline]`, hex colors, and base `style="..."` themes.
-- **Interactive CLI included.** Ships with `antigravity_prompt()` and ready-to-use `stream-text` / `stream-cruise` terminal commands.
 
 ---
 
-## Quick Start
+## 👀 See It in Action
 
-### Install
-
-```bash
-pip install stream-cruise
-```
-
-### 1. Automatic Mode (Stream All `print()` & System Logs)
+Instead of printing everything at once, Stream Cruise displays your output gradually.
 
 ```python
 import logging
@@ -49,87 +39,261 @@ from stream_cruise import enable_streaming
 
 enable_streaming(delay=0.02)
 
-print("Normal print() calls stream automatically!")
-logging.info("System initialized")
-logging.warning("Cache threshold at [85%] — still safe!")
+print("Starting application...")
+
+logging.info("Database connected")
+logging.warning("Cache usage is getting high")
+logging.error("Connection failed")
 ```
 
-Or scope streaming to a single block:
+### Terminal output
+
+```text
+Starting application...
+
+INFO     Database connected
+WARNING  Cache usage is getting high
+ERROR    Connection failed
+```
+
+Your normal Python code stays the same. Stream Cruise handles the streaming.
+
+---
+
+## ✨ Why Stream Cruise?
+
+| Feature | What it does |
+|---|---|
+| Automatic streaming | Streams existing `print()` statements automatically |
+| Logging support | Displays Python logs with different colors for each level |
+| Rich formatting | Supports bold, italic, underline and custom colors |
+| Fast rendering | Uses an optimized engine to process styled text in spans |
+| Safe brackets | Handles normal text like `items[0]` without treating it as broken formatting |
+| Interactive CLI | Includes ready-to-use terminal commands and an interactive prompt |
+
+---
+
+## 📦 Installation
+
+Install Stream Cruise directly from PyPI:
+
+```bash
+pip install stream-cruise
+```
+
+[View on PyPI →](https://pypi.org/project/stream-cruise/)
+
+---
+
+## ⚡ Quick Start
+
+### 1. Import the package
+
+```python
+from stream_cruise import enable_streaming
+```
+
+### 2. Enable streaming
+
+```python
+enable_streaming(delay=0.02)
+```
+
+### 3. Write normal Python code
+
+```python
+import logging
+from stream_cruise import enable_streaming
+
+enable_streaming(delay=0.02)
+
+print("Welcome to Stream Cruise!")
+
+logging.info("Application started")
+logging.warning("Memory usage is high")
+
+for i in range(5):
+    print(f"Processing task {i + 1}")
+```
+
+That's it! Your existing print statements and Python logs are now streamed automatically.
+
+---
+
+## 🧩 Different Ways to Use It
+
+### 1. Automatic Streaming
+
+Want all your application output to stream?
+
+```python
+from stream_cruise import enable_streaming
+
+enable_streaming(delay=0.02)
+
+print("Hello from Stream Cruise!")
+```
+
+You can turn streaming off whenever you need:
+
+```python
+from stream_cruise import disable_streaming
+
+disable_streaming()
+```
+
+### 2. Stream Only a Specific Block
+
+Don't want streaming everywhere? Use `stream_output()`.
 
 ```python
 from stream_cruise import stream_output
 
-with stream_output(delay=0.015, chunk_size=2):
-    print("Streamed cleanly inside this block")
+with stream_output(delay=0.02, chunk_size=2):
+    print("Only this block uses streaming")
 ```
 
-### 2. Explicit Rich Streaming & Interactive Prompt
+### 3. Stream Styled Text
+
+Use Rich formatting to make your terminal output more expressive.
 
 ```python
-from stream_cruise import antigravity_prompt, stream_text
+from stream_cruise import stream_text
 
 stream_text(
-    "[bold cyan]Stream Cruise[/bold cyan] [italic magenta]is live![/italic magenta]",
-    delay=0.03,
+    "[bold]Application Started[/bold]",
+    delay=0.03
 )
+
+stream_text(
+    "[italic]Loading your data...[/italic]",
+    delay=0.03
+)
+
+stream_text(
+    "[bold green]Deployment Complete![/bold green]",
+    delay=0.03
+)
+```
+
+### 4. Interactive Terminal Prompt
+
+Try the built-in interactive prompt:
+
+```python
+from stream_cruise import antigravity_prompt
+
 antigravity_prompt()
 ```
 
 ---
 
-## How It Works for Users
+## ⚙️ How It Works
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>Zero-Code-Rewrite Hook</h3>
-      <p>Calling <code>enable_streaming()</code> wraps <code>sys.stdout</code> and attaches a Rich handler to Python's root logger. Your existing libraries and scripts stream immediately, and <code>disable_streaming()</code> restores everything cleanly.</p>
-    </td>
-    <td width="50%" valign="top">
-      <h3>Single-Pass Rich Span Streaming</h3>
-      <p>Rich markup is parsed into styled segments once. Escape codes are emitted per styled span rather than per character, keeping terminal output crisp and fast even on long logs.</p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>Bracket-Safe System Logs</h3>
-      <p>System logs containing <code>items[0]</code>, timestamps like <code>[INFO]</code>, or invalid tags never crash with <code>MarkupError</code>—arbitrary output degrades safely to plain styled text.</p>
-    </td>
-    <td width="50%" valign="top">
-      <h3>Built-in CLI Entry Points</h3>
-      <p>Installing <code>stream-cruise</code> registers both <code>stream-text</code> and <code>stream-cruise</code> commands in your environment for instant demos and shell scripts.</p>
-    </td>
-  </tr>
-</table>
+Stream Cruise makes terminal output easier to follow through a simple process.
+
+<p align="center">
+  <img src="docs/assets/images/overview.svg" alt="Stream Cruise architecture" width="90%">
+</p>
+
+**In simple terms:**
+
+1. Your Python program prints text or creates a log.
+2. Stream Cruise captures the output.
+3. Its rendering engine processes the text and styles.
+4. The result appears gradually in your terminal.
+
+### Under the hood
+
+The optimized span engine processes Rich-styled text in segments instead of rendering each character separately. This reduces repeated formatting work.
 
 ---
 
-## API & CLI Reference
+## 🖥️ CLI Commands
 
-| Function / Command | Purpose |
-|---|---|
-| `enable_streaming(delay=0.02, ...)` | Stream all `print()` and `logging` output globally |
-| `disable_streaming()` | Restore default `sys.stdout`, `sys.stderr`, and `logging` |
-| `stream_output(...)` | Context manager (`with stream_output():`) for scoped streaming |
-| `is_streaming_enabled()` | Check whether global streaming is currently active |
-| `stream_text(text, delay=0.03, ...)` | Stream a single Rich-styled string (`chunk_size` configurable) |
-| `antigravity_prompt(delay=0.03)` | Run the interactive astronaut name & blast-off prompt |
+Stream Cruise also comes with command-line tools.
 
-### CLI Reference
+### Run the interactive prompt
 
 ```bash
-# Run interactive blast-off prompt
 stream-text
+```
 
-# Stream Rich-styled text with custom speed and chunk size
-stream-text "[bold cyan]Deploy complete![/bold cyan]" --delay 0.02 --chunk-size 2
+### Stream custom text
 
-# Check installed version
+```bash
+stream-text "[bold green]Deployment complete![/bold green]" --delay 0.02 --chunk-size 2
+```
+
+### Check the installed version
+
+```bash
 stream-text --version
 ```
 
 ---
 
-## License
+## 📚 Documentation
 
-[MIT](https://github.com/suvi-tiwary/tools_cruise/blob/main/LICENSE) © Suvi Tiwary
+Want to explore more?
+
+Visit the complete documentation:
+
+**[Stream Cruise Documentation →](https://suvi-tiwary.github.io/tools_cruise/)**
+
+You'll find:
+- Installation and quick start
+- Automatic streaming
+- Logging support
+- Rich text formatting
+- How the rendering engine works
+- API and CLI reference
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome!
+
+If you find a bug, have an idea, or want to improve Stream Cruise:
+
+1. Fork this repository.
+2. Create a new branch.
+3. Make your changes.
+4. Run the tests.
+5. Open a pull request.
+
+```bash
+git clone https://github.com/suvi-tiwary/tools_cruise.git
+
+cd tools_cruise
+
+git checkout -b feature/your-feature
+```
+
+---
+
+## 📄 License
+
+This project is licensed under the **MIT License**.
+
+See the [LICENSE](LICENSE) file for details.
+
+---
+
+## 👩‍💻 Author
+
+**Suvi Tiwary**
+
+- GitHub: [@suvi-tiwary](https://github.com/suvi-tiwary)
+- Project: [Stream Cruise](https://github.com/suvi-tiwary/tools_cruise)
+- Documentation: [Tools Cruise](https://suvi-tiwary.github.io/tools_cruise/)
+- Package: [stream-cruise on PyPI](https://pypi.org/project/stream-cruise/)
+
+---
+
+<p align="center">
+  <b>Less waiting. Better terminal output. 🚀</b>
+  <br>
+  Made with ❤️ for Python developers.
+</p>

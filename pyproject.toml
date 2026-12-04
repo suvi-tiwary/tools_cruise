@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stream-cruise"
+version = "0.1.0"
+description = "Stream Rich-styled text, print output, and system logs character-by-character in the terminal."
+readme = "README.md"
+authors = [
+    { name = "Suvi Tiwary", email = "suvikumari345@gmail.com" },
+]
+keywords = ["cli", "rich", "streaming", "terminal", "logging"]
+requires-python = ">=3.9"
+dependencies = [
+    "rich>=13.0.0",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Terminals",
+]
+
+[project.scripts]
+stream-cruise = "stream_cruise.core:main"
+stream-text = "stream_cruise.core:main"
+
+[tool.setuptools.packages.find]
+include = ["stream_cruise*"]
+exclude = ["tests*"]

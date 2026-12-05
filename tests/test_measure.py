@@ -15,7 +15,7 @@ def two_sum(nums: list[int], target: int) -> tuple[int, int]:
 
 
 def test_measure():
-    enable_streaming(delay=0.01, style="cyan")
+    enable_streaming(delay=0.03, style="cyan")
 
     ans = two_sum(list(range(10_000)), 19_997)
     print("Two Sum indices:", ans)

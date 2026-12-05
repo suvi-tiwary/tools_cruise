@@ -3,8 +3,9 @@ Automatic capture for print() output and Python system logging (sync & async-saf
 
 Pipeline:
     enable_streaming() -> wraps sys.stdout + attaches _StreamingLogHandler
-    print() / logging  -> direct stream or background event queue -> stream_rich_text()
-    disable_streaming() -> drains any queued events and restores original stdout/logging
+    print() / logging  -> _RepeatTracker (collapses duplicate errors as bold red xN)
+                       -> direct stream or background event queue -> stream_rich_text()
+    disable_streaming() -> flushes repeat summaries, drains queue, restores stdout/logging
 """
 
 from __future__ import annotations
@@ -32,17 +33,94 @@ _LOG_LEVEL_STYLES = {
     logging.CRITICAL: "bold reverse bright_red",
 }
 
+_ERROR_KEYWORDS = ("error", "exception", "traceback", "failed", "fatal", "critical")
 _QUEUE_STOP = object()
+
+
+def _looks_like_error_text(text: str) -> bool:
+    """Return True if a plain print() line looks like an error message."""
+    lowered = text.lower()
+    return any(keyword in lowered for keyword in _ERROR_KEYWORDS)
+
+
+class _RepeatTracker:
+    """Collapse consecutive identical error lines into a bold-red ``xN`` counter."""
+
+    def __init__(self, console: Console, enabled: bool = True) -> None:
+        self._console = console
+        self._enabled = enabled
+        self._last_key: Optional[str] = None
+        self._last_rich: Optional[Text] = None
+        self._count = 0
+
+    def _supports_in_place(self) -> bool:
+        return bool(
+            self._console.is_terminal
+            and getattr(self._console.file, "isatty", lambda: False)()
+            and not self._console.legacy_windows
+        )
+
+    def _write_summary_line(self) -> None:
+        if self._count <= 1 or self._last_rich is None:
+            return
+        if self._supports_in_place():
+            # Already updated live in-place on the terminal.
+            return
+        summary = Text.assemble(
+            (f"x{self._count} ", "bold red"),
+            (f"(repeated: {self._last_key})", "red"),
+        )
+        stream_rich_text(summary, delay=0, end="\n", console=self._console)
+
+    def handle(
+        self,
+        key: Optional[str],
+        rich_line: Text,
+    ) -> tuple[bool, Optional[Text]]:
+        """
+        Check if an error line repeats the previous one.
+
+        Returns ``(should_stream_now, updated_live_line_or_none)``.
+        """
+        if not self._enabled or key is None:
+            self.flush()
+            return True, None
+
+        if key == self._last_key:
+            self._count += 1
+            if self._supports_in_place() and self._last_rich is not None:
+                updated = Text.assemble(
+                    self._last_rich,
+                    (" ", ""),
+                    (f"x{self._count}", "bold red"),
+                )
+                return False, updated
+            return False, None
+
+        self.flush()
+        self._last_key = key
+        self._last_rich = rich_line.copy()
+        self._count = 1
+        return True, None
+
+    def flush(self) -> None:
+        """Emit any pending repeat badge when a streak ends or streaming stops."""
+        if self._count > 1:
+            self._write_summary_line()
+        self._last_key = None
+        self._last_rich = None
+        self._count = 0
 
 
 @dataclass
 class _StreamingSession:
-    """Stores original stdout, stderr, logging, and optional background queue state."""
+    """Stores original stdout, stderr, logging, repeat tracker, and queue state."""
 
     console: Console
     original_stdout: TextIO
     original_stderr: TextIO
     original_log_level: int
+    repeat_tracker: _RepeatTracker
     replaced_handlers: list[logging.Handler] = field(default_factory=list)
     added_handler: Optional[logging.Handler] = None
     capture_stdout: bool = False
@@ -69,18 +147,26 @@ def get_output_console(console: Optional[Console]) -> Console:
     return Console()
 
 
-def _emit_or_enqueue(
+def _stream_item(
     rich_text: Text,
     delay: float,
     end: str,
     console: Console,
     chunk_size: int,
-    event_queue: Optional[queue.Queue[object]],
+    repeat_key: Optional[str],
+    tracker: Optional[_RepeatTracker],
 ) -> None:
-    """Either enqueue to the background event worker or stream immediately."""
-    if event_queue is not None:
-        event_queue.put((rich_text, delay, end, console, chunk_size))
-        return
+    """Process repeat collapsing and render one message to the console."""
+    if tracker is not None:
+        should_stream, in_place_line = tracker.handle(repeat_key, rich_text)
+        if not should_stream:
+            if in_place_line is not None:
+                # Overwrite the previous error line in place with bold-red xN.
+                console.file.write("\x1b[1A\r\x1b[2K")
+                console.print(in_place_line, end="\n", highlight=False, soft_wrap=True)
+                console.file.flush()
+            return
+
     stream_rich_text(
         rich_text,
         delay=delay,
@@ -90,21 +176,33 @@ def _emit_or_enqueue(
     )
 
 
-def _queue_worker(event_queue: queue.Queue[object]) -> None:
+def _emit_or_enqueue(
+    rich_text: Text,
+    delay: float,
+    end: str,
+    console: Console,
+    chunk_size: int,
+    event_queue: Optional[queue.Queue[object]],
+    repeat_key: Optional[str] = None,
+    tracker: Optional[_RepeatTracker] = None,
+) -> None:
+    """Either enqueue to the background event worker or stream immediately."""
+    if event_queue is not None:
+        event_queue.put((rich_text, delay, end, console, chunk_size, repeat_key, tracker))
+        return
+    _stream_item(rich_text, delay, end, console, chunk_size, repeat_key, tracker)
+
+
+def _queue_worker(event_queue: queue.Queue[object], tracker: _RepeatTracker) -> None:
     """Drain queued print/log events asynchronously in order."""
     while True:
         item = event_queue.get()
         try:
             if item is _QUEUE_STOP:
+                tracker.flush()
                 return
-            rich_text, delay, end, console, chunk_size = item  # type: ignore[misc]
-            stream_rich_text(
-                rich_text,
-                delay=delay,
-                end=end,
-                console=console,
-                chunk_size=chunk_size,
-            )
+            rich_text, delay, end, console, chunk_size, repeat_key, item_tracker = item  # type: ignore[misc]
+            _stream_item(rich_text, delay, end, console, chunk_size, repeat_key, item_tracker)
         finally:
             event_queue.task_done()
 
@@ -121,6 +219,8 @@ class _StreamingWriter(io.TextIOBase):
         markup: bool,
         chunk_size: int,
         event_queue: Optional[queue.Queue[object]] = None,
+        repeat_tracker: Optional[_RepeatTracker] = None,
+        force_error: bool = False,
     ) -> None:
         self._target = target
         self._console = console
@@ -129,7 +229,12 @@ class _StreamingWriter(io.TextIOBase):
         self._markup = markup
         self._chunk_size = chunk_size
         self._event_queue = event_queue
+        self._repeat_tracker = repeat_tracker
+        self._force_error = force_error
         self._guard = threading.local()
+        self._suppress_next_newline = False
+        self._pending_error_newline = False
+        self._last_error_key: Optional[str] = None
 
     @property
     def encoding(self) -> str:
@@ -154,7 +259,48 @@ class _StreamingWriter(io.TextIOBase):
 
         self._guard.active = True
         try:
-            rich_text = parse_rich_text(s, style=self._style, markup=self._markup)
+            if self._suppress_next_newline and s in ("\n", "\r\n"):
+                self._suppress_next_newline = False
+                return len(s)
+            self._suppress_next_newline = False
+
+            if self._pending_error_newline and s in ("\n", "\r\n"):
+                self._pending_error_newline = False
+                # Finish the first error line without clearing tracker state.
+                _emit_or_enqueue(
+                    parse_rich_text(s),
+                    delay=0,
+                    end="",
+                    console=self._console,
+                    chunk_size=1,
+                    event_queue=self._event_queue,
+                    repeat_key=None,
+                    tracker=None,
+                )
+                return len(s)
+            self._pending_error_newline = False
+
+            stripped = s.strip()
+            is_error = self._force_error or (bool(stripped) and _looks_like_error_text(stripped))
+            repeat_key = stripped if is_error else None
+
+            if (
+                repeat_key is not None
+                and self._repeat_tracker is not None
+                and self._repeat_tracker._enabled
+            ):
+                if repeat_key == self._last_error_key and not s.endswith("\n"):
+                    # Consume the trailing newline emitted by print() for collapsed error lines.
+                    self._suppress_next_newline = True
+                else:
+                    self._last_error_key = repeat_key
+                    if not s.endswith("\n"):
+                        self._pending_error_newline = True
+            else:
+                self._last_error_key = None
+
+            effective_style = "bold red" if (is_error and self._style is None) else self._style
+            rich_text = parse_rich_text(s, style=effective_style, markup=self._markup)
             _emit_or_enqueue(
                 rich_text,
                 delay=self._delay,
@@ -162,6 +308,8 @@ class _StreamingWriter(io.TextIOBase):
                 console=self._console,
                 chunk_size=self._chunk_size,
                 event_queue=self._event_queue,
+                repeat_key=repeat_key,
+                tracker=self._repeat_tracker,
             )
         finally:
             self._guard.active = False
@@ -172,7 +320,7 @@ class _StreamingWriter(io.TextIOBase):
 
 
 class _StreamingLogHandler(logging.Handler):
-    """Logging handler that colors log levels and streams records character-by-character."""
+    """Logging handler that colors log levels and collapses repeated errors."""
 
     def __init__(
         self,
@@ -180,12 +328,14 @@ class _StreamingLogHandler(logging.Handler):
         delay: float,
         chunk_size: int = 1,
         event_queue: Optional[queue.Queue[object]] = None,
+        repeat_tracker: Optional[_RepeatTracker] = None,
     ) -> None:
         super().__init__()
         self._console = console
         self._delay = delay
         self._chunk_size = chunk_size
         self._event_queue = event_queue
+        self._repeat_tracker = repeat_tracker
 
     def emit(self, record: logging.LogRecord) -> None:
         try:
@@ -200,7 +350,12 @@ class _StreamingLogHandler(logging.Handler):
                 (f"[{record.levelname}]", level_style),
                 (" ", ""),
                 (f"{record.name}: ", "dim cyan"),
-                (message, ""),
+                (message, "red" if record.levelno >= logging.ERROR else ""),
+            )
+            repeat_key = (
+                f"[{record.levelname}] {record.name}: {message}"
+                if record.levelno >= logging.ERROR
+                else None
             )
             _emit_or_enqueue(
                 rich_line,
@@ -209,6 +364,8 @@ class _StreamingLogHandler(logging.Handler):
                 console=self._console,
                 chunk_size=self._chunk_size,
                 event_queue=self._event_queue,
+                repeat_key=repeat_key,
+                tracker=self._repeat_tracker,
             )
         except Exception:
             self.handleError(record)
@@ -225,12 +382,13 @@ def enable_streaming(
     markup: bool = False,
     chunk_size: int = 1,
     background: bool = False,
+    dedupe_errors: bool = True,
 ) -> None:
     """
     Enable automatic character-by-character streaming for all print() and system logs.
 
-    Set ``background=True`` inside ``asyncio`` apps so ``print()`` and ``logging``
-    queue events immediately without blocking the event loop.
+    Consecutive repeated errors are collapsed automatically with a bold-red ``xN``
+    counter (disable with ``dedupe_errors=False``).
     """
     global _active_session
     if delay < 0:
@@ -245,6 +403,7 @@ def enable_streaming(
         original_stdout = sys.stdout
         original_stderr = sys.stderr
         raw_console = Console(file=original_stdout)
+        repeat_tracker = _RepeatTracker(console=raw_console, enabled=dedupe_errors)
 
         event_queue: Optional[queue.Queue[object]] = None
         worker: Optional[threading.Thread] = None
@@ -252,7 +411,7 @@ def enable_streaming(
             event_queue = queue.Queue()
             worker = threading.Thread(
                 target=_queue_worker,
-                args=(event_queue,),
+                args=(event_queue, repeat_tracker),
                 daemon=True,
                 name="stream-cruise-events",
             )
@@ -280,6 +439,7 @@ def enable_streaming(
                 delay=delay,
                 chunk_size=chunk_size,
                 event_queue=event_queue,
+                repeat_tracker=repeat_tracker,
             )
             added_handler.setLevel(log_level)
             root_logger.addHandler(added_handler)
@@ -293,6 +453,7 @@ def enable_streaming(
                 markup=markup,
                 chunk_size=chunk_size,
                 event_queue=event_queue,
+                repeat_tracker=repeat_tracker,
             )
 
         if capture_stderr:
@@ -300,10 +461,12 @@ def enable_streaming(
                 target=original_stderr,
                 console=Console(file=original_stderr),
                 delay=delay,
-                style="red",
+                style="bold red",
                 markup=markup,
                 chunk_size=chunk_size,
                 event_queue=event_queue,
+                repeat_tracker=repeat_tracker,
+                force_error=True,
             )
 
         _active_session = _StreamingSession(
@@ -311,6 +474,7 @@ def enable_streaming(
             original_stdout=original_stdout,
             original_stderr=original_stderr,
             original_log_level=original_log_level,
+            repeat_tracker=repeat_tracker,
             replaced_handlers=replaced_handlers,
             added_handler=added_handler,
             capture_stdout=capture_stdout,
@@ -321,7 +485,7 @@ def enable_streaming(
 
 
 def disable_streaming() -> None:
-    """Drain any queued events and restore normal ``sys.stdout``, ``sys.stderr``, and ``logging``."""
+    """Flush repeat summaries, drain queued events, and restore stdout/logging."""
     global _active_session
     with _session_lock:
         if _active_session is None:
@@ -345,6 +509,8 @@ def disable_streaming() -> None:
         if session.event_queue is not None and session.worker is not None:
             session.event_queue.put(_QUEUE_STOP)
             session.worker.join(timeout=10.0)
+        else:
+            session.repeat_tracker.flush()
 
 
 atexit.register(disable_streaming)
@@ -362,6 +528,7 @@ def stream_output(
     markup: bool = False,
     chunk_size: int = 1,
     background: bool = False,
+    dedupe_errors: bool = True,
 ) -> Iterator[None]:
     """Context manager that streams all ``print()`` and system logs inside a ``with`` block."""
     enable_streaming(
@@ -374,6 +541,7 @@ def stream_output(
         markup=markup,
         chunk_size=chunk_size,
         background=background,
+        dedupe_errors=dedupe_errors,
     )
     try:
         yield

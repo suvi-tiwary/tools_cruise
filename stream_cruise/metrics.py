@@ -23,8 +23,9 @@ from typing import Optional
 
 from rich.console import Console
 
-from stream_cruise.capture import get_output_console
-from stream_cruise.streamer import stream_text
+from stream_cruise.capture import get_output_console, is_streaming_enabled
+from stream_cruise.share import infer_user_command, record_turn
+from stream_cruise.streamer import parse_rich_text, stream_text
 
 
 def format_duration(seconds: float, *, ascii_only: bool = False) -> str:
@@ -135,4 +136,11 @@ class measure(ContextDecorator):
             f"[dim](net {net_str})[/dim]"
         )
         stream_text(summary, delay=self.delay, console=target_console)
+        if not is_streaming_enabled():
+            record_turn(
+                infer_user_command(f"measure: {self.label}"),
+                parse_rich_text(summary).plain,
+                status="error" if exc_type else "ok",
+                duration_ms=self.elapsed_ms,
+            )
         return False

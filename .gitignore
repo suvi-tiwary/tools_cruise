@@ -14,8 +14,10 @@ env/
 build/
 dist/
 
-# Docs build output
+# Docs build output & local share reports
 site/
+TERMINAL_REPORT.md
+terminal_share.md
 
 # Test & tool caches
 .pytest_cache/

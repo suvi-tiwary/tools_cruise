@@ -95,8 +95,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     )
     parser.add_argument(
         "--out",
-        default="terminal_share.md",
-        help="Output Markdown file for --share (default: terminal_share.md).",
+        default="TERMINAL_REPORT.md",
+        help="Output Markdown file for --share (default: TERMINAL_REPORT.md).",
     )
     parser.add_argument(
         "-V",

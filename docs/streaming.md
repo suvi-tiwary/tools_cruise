@@ -134,8 +134,8 @@ Every run using `enable_streaming()` or `stream-text --capture` is saved cleanly
     # Capture any command cleanly
     stream-text --capture "python app.py"
 
-    # Export your previous 5 runs to a clean Markdown file
-    stream-text --share 5 --out terminal_share.md
+    # Export your previous 5 runs to TERMINAL_REPORT.md
+    stream-text --share 5
     ```
 
 === "Python (`export_terminal`)"
@@ -143,10 +143,10 @@ Every run using `enable_streaming()` or `stream-text --capture` is saved cleanly
     ```python
     from stream_cruise import export_terminal
 
-    markdown = export_terminal(last=5, output_file="terminal_share.md")
+    export_terminal(last=5, output_file="TERMINAL_REPORT.md")
     ```
 
-<div class="sc-output-wrap" data-delay="20" data-stream="[bold cyan]# Terminal Session Report (Last 5 Runs)[/bold cyan]\n[dim]User / Command and Output separated cleanly with zero ANSI clutter[/dim]\n[bold green]✓ Saved last 5 terminal runs to terminal_share.md[/bold green]">
+<div class="sc-output-wrap" data-delay="20" data-stream="[bold cyan]# Terminal Session Report (Last 5 Runs)[/bold cyan]\n[dim]User / Command and Output separated cleanly with zero ANSI clutter[/dim]\n[bold green]✓ Saved last 5 terminal runs to TERMINAL_REPORT.md[/bold green]">
   <div class="sc-output-bar">
     <div class="sc-output-dots">
       <span class="sc-dot sc-dot-red"></span>

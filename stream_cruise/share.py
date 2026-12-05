@@ -204,7 +204,7 @@ def format_markdown_report(entries: list[dict[str, Any]]) -> str:
 
 def export_terminal(
     last: int = 5,
-    output_file: Optional[str | Path] = None,
+    output_file: Optional[str | Path] = "TERMINAL_REPORT.md",
     *,
     history_file: Optional[Path] = None,
 ) -> str:
@@ -213,7 +213,8 @@ def export_terminal(
 
     Args:
         last: Number of recent runs to include (default: 5).
-        output_file: Optional path (e.g. ``"terminal_share.md"``) to write the report to.
+        output_file: Path to write the Markdown report (defaults to ``"TERMINAL_REPORT.md"``;
+            pass ``None`` to only return the Markdown string).
         history_file: Optional custom history JSONL path (useful for testing).
 
     Returns:

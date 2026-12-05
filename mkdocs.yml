@@ -11,26 +11,23 @@ theme:
   favicon: assets/images/logo.svg
   features:
     - navigation.indexes
-    - navigation.expand
     - navigation.top
     - content.code.copy
     - content.tabs.link
     - search.highlight
   palette:
-    - media: "(prefers-color-scheme: dark)"
-      scheme: slate
-      primary: custom
-      accent: custom
-      toggle:
-        icon: material/weather-sunny
-        name: Switch to light mode
-    - media: "(prefers-color-scheme: light)"
-      scheme: default
+    - scheme: default
       primary: custom
       accent: custom
       toggle:
         icon: material/weather-night
         name: Switch to dark mode
+    - scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
 
 plugins:
   - search
@@ -53,7 +50,7 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Getting Started:
-      - getting-started.md
+      - getting-started/index.md
       - Built-in CLI & Prompt: cli.md
   - Logs & Examples:
       - examples/index.md

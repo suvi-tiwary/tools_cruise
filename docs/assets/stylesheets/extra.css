@@ -1,9 +1,9 @@
-/* Vivid Electric Cyan + Deep Ocean + Warm Amber theme matching poster.svg */
+/* Clean Electric Cyan-Teal + Warm Amber theme matching poster.svg */
 
 [data-md-color-scheme="slate"] {
-  --md-primary-fg-color: #0891b2;
+  --md-primary-fg-color: #0e7490;
   --md-primary-fg-color--light: #22d3ee;
-  --md-primary-fg-color--dark: #0e7490;
+  --md-primary-fg-color--dark: #155e75;
   --md-accent-fg-color: #fbbf24;
   --md-default-bg-color: #06101a;
   --md-default-bg-color--light: #0b1929;
@@ -12,26 +12,11 @@
 }
 
 [data-md-color-scheme="default"] {
-  --md-primary-fg-color: #0891b2;
-  --md-primary-fg-color--light: #22d3ee;
-  --md-primary-fg-color--dark: #0e7490;
+  --md-primary-fg-color: #0e7490;
+  --md-primary-fg-color--light: #06b6d4;
+  --md-primary-fg-color--dark: #155e75;
   --md-accent-fg-color: #d97706;
   --md-typeset-a-color: #0e7490;
-}
-
-/* Make the 3 left-sidebar navigation items look like clean left-side tabs */
-.md-nav--primary > .md-nav__list > .md-nav__item > .md-nav__link {
-  border-radius: 8px;
-  margin: 0.2rem 0.35rem;
-  padding: 0.55rem 0.75rem;
-  font-weight: 600;
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.md-nav--primary > .md-nav__list > .md-nav__item > .md-nav__link--active {
-  background: linear-gradient(90deg, rgba(8, 145, 178, 0.22), rgba(251, 191, 36, 0.12));
-  border-left: 3px solid #22d3ee;
-  color: #22d3ee !important;
 }
 
 /* Live streaming terminal output block */

@@ -14,7 +14,7 @@ Add **one line** at the top of your main file (`main.py`), and every `print()`, 
 
     Add `enable_streaming()` once in `main.py` and all imported files stream automatically.
 
-    [:octicons-arrow-right-24: Getting Started](getting-started.md)
+    [:octicons-arrow-right-24: Getting Started](getting-started/index.md)
 
 -   :material-console:{ .lg .middle } **System Logs & `print()`**
 

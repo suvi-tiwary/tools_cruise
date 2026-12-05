@@ -74,7 +74,7 @@ import dsa_solver  # all print() and logging inside dsa_solver.py stream too!
 |---|---|---|
 | **Getting Started** | Install, whole-codebase `main.py` setup, and `stream-text` CLI | [Getting Started →](https://suvi-tiwary.github.io/tools_cruise/getting-started/) |
 | **Logs & Examples** | System logs & `print()`, **collapsed `x50` repeated errors**, `stream_output()`, and `stream_text()` | [Logs & Examples →](https://suvi-tiwary.github.io/tools_cruise/examples/) |
-| **Different Streaming** | Event streams, async streams (`background=True`), and `measure()` time & space | [Different Streaming →](https://suvi-tiwary.github.io/tools_cruise/streaming/) |
+| **Different Streaming** | Event streams, async streams (`background=True`), `measure()` time & space, and **`export_terminal(last=5)`** shareable reports | [Different Streaming →](https://suvi-tiwary.github.io/tools_cruise/streaming/) |
 
 ## License
 

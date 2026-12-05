@@ -121,3 +121,40 @@ Track how much **time** (`us`, `ms`, `s`) and **memory space** (`B`, `KB`, `MB`)
   </div>
   <div class="sc-output-screen"></div>
 </div>
+
+---
+
+## 4. Shareable Terminal Docs (`export_terminal` / `--share`)
+
+Every run using `enable_streaming()` or `stream-text --capture` is saved cleanly (with colors/ANSI codes stripped and **User / Command** separated from **Output**). Export your last 5 runs into a clean Markdown README ready for **ChatGPT** or **teammates**:
+
+=== "CLI (`--share`)"
+
+    ```bash
+    # Capture any command cleanly
+    stream-text --capture "python app.py"
+
+    # Export your previous 5 runs to a clean Markdown file
+    stream-text --share 5 --out terminal_share.md
+    ```
+
+=== "Python (`export_terminal`)"
+
+    ```python
+    from stream_cruise import export_terminal
+
+    markdown = export_terminal(last=5, output_file="terminal_share.md")
+    ```
+
+<div class="sc-output-wrap" data-delay="20" data-stream="[bold cyan]# Terminal Session Report (Last 5 Runs)[/bold cyan]\n[dim]User / Command and Output separated cleanly with zero ANSI clutter[/dim]\n[bold green]✓ Saved last 5 terminal runs to terminal_share.md[/bold green]">
+  <div class="sc-output-bar">
+    <div class="sc-output-dots">
+      <span class="sc-dot sc-dot-red"></span>
+      <span class="sc-dot sc-dot-amber"></span>
+      <span class="sc-dot sc-dot-green"></span>
+      <span>Markdown Export Output</span>
+    </div>
+    <button type="button" class="sc-replay-btn">Replay</button>
+  </div>
+  <div class="sc-output-screen"></div>
+</div>

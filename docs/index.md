@@ -8,37 +8,29 @@ Add **one line** at the top of your main file (`main.py`), and every `print()`, 
 
 <div class="grid cards" markdown>
 
--   :material-flash:{ .lg .middle } **One-Line Codebase Setup**
+-   :material-flash:{ .lg .middle } **Getting Started**
 
     ---
 
-    Add `enable_streaming()` once in `main.py` and all imported files stream automatically.
+    Install with `pip` and enable streaming across all files from `main.py`.
 
-    [:octicons-arrow-right-24: Getting Started](getting-started/index.md)
+    [:octicons-arrow-right-24: Getting Started](getting-started.md)
 
--   :material-console:{ .lg .middle } **System Logs & `print()`**
-
-    ---
-
-    Automatically streams `print()` and colored `INFO`, `WARNING`, and `ERROR` logs.
-
-    [:octicons-arrow-right-24: Logs & print()](examples/logs.md)
-
--   :material-speedometer:{ .lg .middle } **Time & Space (`measure`)**
+-   :material-console:{ .lg .middle } **Logs & Examples**
 
     ---
 
-    Track exact execution time and peak memory usage for DSA problems or tasks.
+    Stream `print()`, colored system logs, `with` blocks, and styled text.
 
-    [:octicons-arrow-right-24: Time & Space](examples/measure.md)
+    [:octicons-arrow-right-24: Logs & Examples](examples.md)
 
--   :material-sync:{ .lg .middle } **Event & Async Streams**
+-   :material-sync:{ .lg .middle } **Different Streaming**
 
     ---
 
-    Stream sync generators, event dicts, and `asyncio` streams without blocking.
+    Use event streams, non-blocking `asyncio` streams, and `measure()` time & space stats.
 
-    [:octicons-arrow-right-24: Event & Async](examples/async-events.md)
+    [:octicons-arrow-right-24: Different Streaming](streaming.md)
 
 </div>
 

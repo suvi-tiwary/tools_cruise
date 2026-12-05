@@ -16,6 +16,7 @@
   <a href="https://suvi-tiwary.github.io/tools_cruise/"><b>Home</b></a> ·
   <a href="https://suvi-tiwary.github.io/tools_cruise/getting-started/">Getting Started</a> ·
   <a href="https://suvi-tiwary.github.io/tools_cruise/examples/">Logs &amp; Examples</a> ·
+  <a href="https://suvi-tiwary.github.io/tools_cruise/streaming/">Different Streaming</a> ·
   <a href="https://pypi.org/project/stream-cruise/">PyPI</a>
 </p>
 
@@ -69,13 +70,11 @@ import dsa_solver  # all print() and logging inside dsa_solver.py stream too!
 
 ## Explore Features & Examples
 
-| Feature | What it does | Guide |
+| Tab | What's Inside | Link |
 |---|---|---|
-| **System Logs & `print()`** | Streams `print()`, colored `logging`, and `with stream_output():` blocks | [Logs & `print()` →](https://suvi-tiwary.github.io/tools_cruise/examples/logs/) |
-| **Time & Space (`measure`)** | Tracks elapsed time & peak memory for DSA problems or tasks (`@measure` / `with measure():`) | [Time & Space →](https://suvi-tiwary.github.io/tools_cruise/examples/measure/) |
-| **Event & Async Streams** | Streams generators, event dicts, and `asyncio` apps (`background=True`) | [Event & Async →](https://suvi-tiwary.github.io/tools_cruise/examples/async-events/) |
-| **Styled Text (`stream_text`)** | Rich colors, font styles, and `antigravity_prompt()` | [Styled Text →](https://suvi-tiwary.github.io/tools_cruise/examples/styled-text/) |
-| **Built-in CLI** | Run `stream-text` or `stream-cruise` directly in your terminal | [CLI & Prompt →](https://suvi-tiwary.github.io/tools_cruise/cli/) |
+| **Getting Started** | Install, whole-codebase `main.py` setup, and `stream-text` CLI | [Getting Started →](https://suvi-tiwary.github.io/tools_cruise/getting-started/) |
+| **Logs & Examples** | System logs & `print()`, `with stream_output():`, and `stream_text()` | [Logs & Examples →](https://suvi-tiwary.github.io/tools_cruise/examples/) |
+| **Different Streaming** | Event streams, async streams (`background=True`), and `measure()` time & space | [Different Streaming →](https://suvi-tiwary.github.io/tools_cruise/streaming/) |
 
 ## License
 

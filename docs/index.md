@@ -4,71 +4,69 @@
 
 **`stream-cruise`** makes Python terminal output appear smoothly character-by-character—just like an AI chat response—with terminal colors and font styles.
 
-Instead of changing every `print()` or `logging` line across your project, add **one line** at the top of your file and your normal prints and system logs stream automatically.
+Add **one line** at the top of your main file (`main.py`), and every `print()`, Python system log, event stream, and time/space check across your codebase streams automatically.
 
 <div class="grid cards" markdown>
 
--   :material-flash:{ .lg .middle } **One-Line Setup**
+-   :material-flash:{ .lg .middle } **One-Line Codebase Setup**
 
     ---
 
-    Add `enable_streaming()` once and your existing `print()` and `logging` calls stream automatically.
+    Add `enable_streaming()` once in `main.py` and all imported files stream automatically.
 
--   :material-palette:{ .lg .middle } **Colors & Font Styles**
+    [:octicons-arrow-right-24: Getting Started](getting-started.md)
 
-    ---
-
-    Supports Rich colors, bold, italic, and underline—plus colored `INFO`, `WARNING`, and `ERROR` logs.
-
--   :material-speedometer:{ .lg .middle } **Time & Space Profiler (`measure`)**
+-   :material-console:{ .lg .middle } **System Logs & `print()`**
 
     ---
 
-    Track exact execution time and peak memory usage for DSA problems or tasks using `@measure` or `with measure():`.
+    Automatically streams `print()` and colored `INFO`, `WARNING`, and `ERROR` logs.
 
--   :material-terminal:{ .lg .middle } **Built-in CLI**
+    [:octicons-arrow-right-24: Logs & print()](examples/logs.md)
+
+-   :material-speedometer:{ .lg .middle } **Time & Space (`measure`)**
 
     ---
 
-    Run `stream-text` directly from your terminal for quick messages or an interactive blast-off prompt.
+    Track exact execution time and peak memory usage for DSA problems or tasks.
+
+    [:octicons-arrow-right-24: Time & Space](examples/measure.md)
+
+-   :material-sync:{ .lg .middle } **Event & Async Streams**
+
+    ---
+
+    Stream sync generators, event dicts, and `asyncio` streams without blocking.
+
+    [:octicons-arrow-right-24: Event & Async](examples/async-events.md)
 
 </div>
 
-## Quick Example & Live Streaming Output
+## Quick Stream Test
 
-=== "Python Code"
+```python
+import logging
+from stream_cruise import disable_streaming, enable_streaming, stream_text
 
-    ```python
-    import logging
-    from stream_cruise import enable_streaming
+enable_streaming(delay=0.02)
 
-    enable_streaming(delay=0.02)
+print("Hello! Normal print() is working!")
+logging.info("System log INFO is working!")
+logging.warning("System log WARNING is working!")
 
-    print("Starting application...")
-    logging.info("Database connected")
-    logging.warning("Memory usage at [85%]")
-    ```
+disable_streaming()
+stream_text("Stream Cruise is working!", delay=0.02, style="bold cyan")
+```
 
-=== "CLI Command"
-
-    ```bash
-    stream-text "[bold cyan]Stream Cruise[/bold cyan] [italic magenta]is live![/italic magenta]" --delay 0.02
-    ```
-
-<div class="sc-output-wrap" data-delay="28" data-stream="Starting application...\n[bold green][INFO][/bold green] [dim cyan]app: [/dim cyan]Database connected\n[bold yellow][WARNING][/bold yellow] [dim cyan]cache: [/dim cyan]Memory usage at [85%]">
+<div class="sc-output-wrap" data-delay="26" data-stream="Hello! Normal print() is working!\n[bold green][INFO][/bold green] [dim cyan]root: [/dim cyan]System log INFO is working!\n[bold yellow][WARNING][/bold yellow] [dim cyan]root: [/dim cyan]System log WARNING is working!\n[bold cyan]Stream Cruise is working![/bold cyan]">
   <div class="sc-output-bar">
     <div class="sc-output-dots">
       <span class="sc-dot sc-dot-red"></span>
       <span class="sc-dot sc-dot-amber"></span>
       <span class="sc-dot sc-dot-green"></span>
-      <span>Live Terminal Output (streaming)</span>
+      <span>Live Terminal Output</span>
     </div>
     <button type="button" class="sc-replay-btn">Replay</button>
   </div>
   <div class="sc-output-screen"></div>
 </div>
-
-## Next Steps
-
-- [Getting Started](getting-started.md) — Install `stream-cruise` and run your first script.
-- [Logs & Stream Examples](examples.md) — See more Python & CLI streaming examples with live output.

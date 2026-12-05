@@ -1,5 +1,5 @@
 site_name: stream-cruise
-site_description: Stream Python text, print(), and system logs smoothly in your terminal.
+site_description: Stream Python text, print(), system logs, and time/space metrics smoothly in your terminal.
 site_url: https://suvi-tiwary.github.io/tools_cruise/
 repo_url: https://github.com/suvi-tiwary/tools_cruise
 repo_name: suvi-tiwary/tools_cruise
@@ -10,6 +10,8 @@ theme:
   logo: assets/images/logo.svg
   favicon: assets/images/logo.svg
   features:
+    - navigation.indexes
+    - navigation.expand
     - navigation.top
     - content.code.copy
     - content.tabs.link
@@ -50,8 +52,15 @@ markdown_extensions:
 
 nav:
   - Home: index.md
-  - Getting Started: getting-started.md
-  - Logs & Stream Examples: examples.md
+  - Getting Started:
+      - getting-started.md
+      - Built-in CLI & Prompt: cli.md
+  - Logs & Examples:
+      - examples/index.md
+      - System Logs & print(): examples/logs.md
+      - Time & Space (measure): examples/measure.md
+      - Event & Async Streams: examples/async-events.md
+      - Styled Text (stream_text): examples/styled-text.md
 
 extra_css:
   - assets/stylesheets/extra.css

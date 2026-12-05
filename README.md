@@ -25,7 +25,7 @@
 
 **`stream-cruise`** makes Python terminal output appear smoothly character-by-character with colors and font styles—like an AI chat interface.
 
-Add **one line** at the top of your script and your normal `print()` statements and Python system logs stream automatically, with no need to rewrite code across your whole project.
+Add **one line** at the top of your main file (`main.py`) and every `print()`, Python system log, event stream, and time/space benchmark across your project streams automatically.
 
 ---
 
@@ -37,23 +37,61 @@ Install from PyPI:
 pip install stream-cruise
 ```
 
-Create a quick script and run it:
+### Enable Streaming Across Your Whole Codebase (One File Only)
+
+You do **not** need to add `enable_streaming()` to every file. Put it **once** at the top of your main entry file (`main.py`) and import your other files normally:
 
 ```python
+# main.py
 import logging
 from stream_cruise import enable_streaming
 
-enable_streaming(delay=0.02)
+enable_streaming(delay=0.02, style="cyan")  # applies to ALL imported files too!
 
-print("Hello from stream-cruise!")
-logging.info("Your terminal logs are now streaming!")
+import hello       # hello.py just uses print("Hello World") -> streams in cyan!
+import dsa_solver  # any print() or logging inside dsa_solver.py streams automatically!
+
+logging.info("Entire codebase streaming enabled!")
 ```
 
 ---
 
-## Logs & Stream Examples
+## Logs, Metrics & Stream Examples
 
-### 1. Stream All System Logs & `print()`
+### 1. Measure Time & Space (`measure`) — Great for DSA & Tasks
+
+Track how much **time** (`us`, `ms`, `s`) and **memory space** (`B`, `KB`, `MB` peak & net) any function or code block takes, and stream the result cleanly:
+
+```python
+from stream_cruise import measure
+
+# Use as a decorator on any DSA function:
+@measure("DSA: Two Sum")
+def two_sum(nums, target):
+    seen = {}
+    for i, num in enumerate(nums):
+        if target - num in seen:
+            return seen[target - num], i
+        seen[num] = i
+
+two_sum(list(range(10_000)), 19_997)
+
+# Or use as a `with` block around any step (sorting, installing, loading):
+with measure("Sort 20k items") as stats:
+    data = sorted(range(20_000, 0, -1))
+
+print(f"Elapsed: {stats.elapsed_ms:.2f} ms, Peak: {stats.peak_bytes} bytes")
+```
+
+Example terminal output:
+
+```text
+DSA: Two Sum  ✓ DONE
+  Time : 2.15 ms
+  Space: 412.50 KB peak (net +128 B)
+```
+
+### 2. Stream All System Logs & `print()`
 
 ```python
 import logging
@@ -67,7 +105,7 @@ logging.warning("Cache usage at [85%]")
 logging.error("Connection timed out")
 ```
 
-### 2. Stream Only a `with` Block
+### 3. Stream Only a `with` Block
 
 ```python
 from stream_cruise import stream_output
@@ -76,22 +114,20 @@ with stream_output(delay=0.02, chunk_size=2):
     print("Only this block streams!")
 ```
 
-### 3. Event Streams & Async Streams
-
-Use the same `stream_text()` and `enable_streaming()` functions for generator event streams and `asyncio` apps:
+### 4. Event Streams & Async Streams
 
 ```python
 import asyncio
 from stream_cruise import enable_streaming, stream_text
 
-# 1) Sync event stream (generator or event dicts)
+# Sync event stream (generator or event dicts)
 def events():
     yield {"message": "[bold yellow]Step 1:[/bold yellow] Loading...\n"}
     yield {"message": "[bold green]Step 2:[/bold green] Ready!\n"}
 
 stream_text(events(), delay=0.02)
 
-# 2) Async function prints & logs (non-blocking with background=True)
+# Non-blocking print() & logs inside async functions
 enable_streaming(delay=0.02, background=True)
 
 async def fetch_data():
@@ -101,7 +137,7 @@ async def fetch_data():
 
 asyncio.run(fetch_data())
 
-# 3) Async event generator
+# Async event generator
 async def token_stream():
     for word in ["Async ", "streaming ", "works!"]:
         await asyncio.sleep(0.05)
@@ -110,7 +146,7 @@ async def token_stream():
 asyncio.run(stream_text(token_stream(), delay=0.02))
 ```
 
-### 4. Stream Styled Text & Interactive Prompt
+### 5. Stream Styled Text & Interactive Prompt
 
 ```python
 from stream_cruise import antigravity_prompt, stream_text
@@ -119,7 +155,7 @@ stream_text("[bold cyan]Stream Cruise[/bold cyan] [italic magenta]is live![/ital
 antigravity_prompt()
 ```
 
-### 5. Terminal CLI
+### 6. Terminal CLI
 
 ```bash
 # Interactive blast-off prompt
@@ -127,6 +163,9 @@ stream-text
 
 # Stream custom styled text
 stream-text "[bold green]Deployment complete![/bold green]" --delay 0.02 --chunk-size 2
+
+# Check version
+stream-text --version
 ```
 
 ---

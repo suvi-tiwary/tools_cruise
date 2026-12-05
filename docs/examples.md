@@ -1,8 +1,54 @@
 # Logs & Stream Examples
 
-## 1. Stream All System Logs & `print()` Automatically
+## 1. Measure Time & Space (`measure`)
 
-Call `enable_streaming()` once at startup. Every `print()` and Python `logging` message streams automatically with color-coded levels:
+Track how much **time** (`us`, `ms`, `s`) and **memory space** (`B`, `KB`, `MB`) a DSA solution, install step, or any code block uses—and stream the result beautifully:
+
+=== "Decorator (`@measure`)"
+
+    ```python
+    from stream_cruise import measure
+
+    @measure("DSA: Two Sum")
+    def two_sum(nums, target):
+        seen = {}
+        for i, num in enumerate(nums):
+            if target - num in seen:
+                return seen[target - num], i
+            seen[num] = i
+
+    two_sum(list(range(10_000)), 19_997)
+    ```
+
+=== "Context Block (`with measure()`)"
+
+    ```python
+    from stream_cruise import measure
+
+    with measure("Sort 20k items") as stats:
+        data = sorted(range(20_000, 0, -1))
+
+    print(f"Elapsed: {stats.elapsed_ms:.2f} ms, Peak: {stats.peak_bytes} bytes")
+    ```
+
+<div class="sc-output-wrap" data-delay="24" data-stream="[bold cyan]DSA: Two Sum[/bold cyan]  [bold green]✓ DONE[/bold green]\n  [dim]Time :[/dim] [bold yellow]2.15 ms[/bold yellow]\n  [dim]Space:[/dim] [bold magenta]412.50 KB peak[/bold magenta] [dim](net +128 B)[/dim]">
+  <div class="sc-output-bar">
+    <div class="sc-output-dots">
+      <span class="sc-dot sc-dot-red"></span>
+      <span class="sc-dot sc-dot-amber"></span>
+      <span class="sc-dot sc-dot-green"></span>
+      <span>Time &amp; Space Profiler Output</span>
+    </div>
+    <button type="button" class="sc-replay-btn">Replay</button>
+  </div>
+  <div class="sc-output-screen"></div>
+</div>
+
+---
+
+## 2. Stream All System Logs & `print()` Automatically
+
+Call `enable_streaming()` once at startup. Every `print()` and Python `logging` message across your codebase streams automatically with color-coded levels:
 
 ```python
 import logging
@@ -31,7 +77,7 @@ logging.error("Request timed out, retrying...")
 
 ---
 
-## 2. Stream Only Inside a `with` Block
+## 3. Stream Only Inside a `with` Block
 
 Use `stream_output()` when you want streaming only for one section of code:
 
@@ -55,42 +101,6 @@ print("Back to normal printing.")
       <span class="sc-dot sc-dot-amber"></span>
       <span class="sc-dot sc-dot-green"></span>
       <span>Block Output</span>
-    </div>
-    <button type="button" class="sc-replay-btn">Replay</button>
-  </div>
-  <div class="sc-output-screen"></div>
-</div>
-
----
-
-## 3. Stream Styled Text (`stream_text`)
-
-=== "Rich Markup"
-
-    ```python
-    from stream_cruise import stream_text
-
-    stream_text(
-        "[bold cyan]Welcome![/bold cyan] [italic magenta]Streaming with colors[/italic magenta]",
-        delay=0.03,
-    )
-    ```
-
-=== "Base Style"
-
-    ```python
-    from stream_cruise import stream_text
-
-    stream_text("All tests passed!", delay=0.02, style="bold green")
-    ```
-
-<div class="sc-output-wrap" data-delay="28" data-stream="[bold cyan]Welcome![/bold cyan] [italic magenta]Streaming with colors[/italic magenta]\n[bold green]All tests passed![/bold green]">
-  <div class="sc-output-bar">
-    <div class="sc-output-dots">
-      <span class="sc-dot sc-dot-red"></span>
-      <span class="sc-dot sc-dot-amber"></span>
-      <span class="sc-dot sc-dot-green"></span>
-      <span>Styled Text Output</span>
     </div>
     <button type="button" class="sc-replay-btn">Replay</button>
   </div>

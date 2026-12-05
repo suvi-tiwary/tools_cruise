@@ -8,34 +8,35 @@ Install the package from PyPI:
 pip install stream-cruise
 ```
 
-!!! note "Package name on PyPI"
-    Always install with **`pip install stream-cruise`**. Inside Python, import it as `from stream_cruise import enable_streaming, stream_text`.
+*(Requires Python 3.9+ and automatically installs `rich` for you.)*
 
 ---
 
-## 2. Run Your First Script
+## 2. Enable Across Your Entire Codebase (One File Only)
 
-=== "Stream Everything (`enable_streaming`)"
+You only call `enable_streaming()` **once** at the top of your main file (`main.py`). Every `print()` and `logging` call in any imported file (`hello.py`, `utils.py`, `dsa.py`, etc.) streams automatically with zero edits to those files:
+
+=== "main.py (Entry File)"
 
     ```python
     import logging
     from stream_cruise import enable_streaming
 
-    enable_streaming(delay=0.02)
+    # One line enables streaming + default cyan color across your whole codebase!
+    enable_streaming(delay=0.02, style="cyan")
 
-    print("Hello! Your terminal text is now streaming.")
+    import hello  # hello.py just calls print("Hello World") -> streams automatically!
     logging.info("Everything is working smoothly.")
     ```
 
-=== "Stream One Message (`stream_text`)"
+=== "hello.py (Any Other File)"
 
     ```python
-    from stream_cruise import stream_text
-
-    stream_text("[bold cyan]Hello![/bold cyan] [green]Streaming works![/green]", delay=0.03)
+    # No stream_cruise import needed here!
+    print("Hello World")
     ```
 
-<div class="sc-output-wrap" data-delay="28" data-stream="Hello! Your terminal text is now streaming.\n[bold green][INFO][/bold green] [dim cyan]root: [/dim cyan]Everything is working smoothly.">
+<div class="sc-output-wrap" data-delay="26" data-stream="[cyan]Hello World[/cyan]\n[bold green][INFO][/bold green] [dim cyan]root: [/dim cyan]Everything is working smoothly.">
   <div class="sc-output-bar">
     <div class="sc-output-dots">
       <span class="sc-dot sc-dot-red"></span>

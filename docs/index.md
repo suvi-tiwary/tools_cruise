@@ -20,11 +20,11 @@ Instead of changing every `print()` or `logging` line across your project, add *
 
     Supports Rich colors, bold, italic, and underline—plus colored `INFO`, `WARNING`, and `ERROR` logs.
 
--   :material-speedometer:{ .lg .middle } **Adjustable Speed**
+-   :material-speedometer:{ .lg .middle } **Time & Space Profiler (`measure`)**
 
     ---
 
-    Control speed with `delay` and `chunk_size` for slow typing or fast bulk logs.
+    Track exact execution time and peak memory usage for DSA problems or tasks using `@measure` or `with measure():`.
 
 -   :material-terminal:{ .lg .middle } **Built-in CLI**
 

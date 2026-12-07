@@ -1,20 +1,31 @@
 # Different Streaming
 
-## 1. Event Streams
+## 1. LLM & Event Streams (OpenAI, Gemini, Ollama, LangChain)
 
-Pass any generator or iterable of strings or event dicts directly to `stream_text()`:
+Pass any LLM stream or generator directly to `stream_text()`. It extracts tokens automatically from OpenAI chunks, Gemini `.text`, Ollama nested dicts, LangChain `.content`, and SSE `data:` lines—while prefetching in parallel and adapting speed so slow or bursty LLMs never lag behind:
 
-```python
-from stream_cruise import stream_text
+=== "OpenAI / Gemini / Ollama"
 
-def events():
-    yield {"message": "[bold yellow]Step 1:[/bold yellow] Connecting...\n"}
-    yield {"message": "[bold green]Step 2:[/bold green] Connected!"}
+    ```python
+    from stream_cruise import stream_text
 
-stream_text(events(), delay=0.02)
-```
+    # Works directly with OpenAI, Gemini, Ollama, or any generator!
+    stream_text(llm_stream, delay=0.02, style="cyan")
+    ```
 
-<div class="sc-output-wrap" data-delay="26" data-stream="[bold yellow]Step 1:[/bold yellow] Connecting...\n[bold green]Step 2:[/bold green] Connected!">
+=== "Custom Event Dicts"
+
+    ```python
+    from stream_cruise import stream_text
+
+    def events():
+        yield {"message": "[bold yellow]Step 1:[/bold yellow] Connecting...\n"}
+        yield {"message": "[bold green]Step 2:[/bold green] Connected!"}
+
+    stream_text(events(), delay=0.02)
+    ```
+
+<div class="sc-output-wrap" data-delay="24" data-stream="[bold cyan]Hello from OpenAI / Gemini / Ollama![/bold cyan]\n[bold yellow]Step 1:[/bold yellow] Connecting...\n[bold green]Step 2:[/bold green] Connected!">
   <div class="sc-output-bar">
     <div class="sc-output-dots">
       <span class="sc-dot sc-dot-red"></span>

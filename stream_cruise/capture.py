@@ -27,7 +27,7 @@ from rich.console import Console
 from rich.text import Text
 
 from stream_cruise.share import infer_user_command, record_turn
-from stream_cruise.streamer import parse_rich_text, stream_rich_text
+from stream_cruise.streamer import adaptive_delay, parse_rich_text, stream_rich_text
 
 _LOG_LEVEL_STYLES = {
     logging.DEBUG: "dim cyan",
@@ -221,7 +221,7 @@ def _emit_or_enqueue(
 
 
 def _queue_worker(event_queue: queue.Queue[object], tracker: _RepeatTracker) -> None:
-    """Drain queued print/log events asynchronously in order."""
+    """Drain queued print/log events asynchronously with adaptive catch-up speed."""
     while True:
         item = event_queue.get()
         try:
@@ -229,9 +229,10 @@ def _queue_worker(event_queue: queue.Queue[object], tracker: _RepeatTracker) -> 
                 tracker.flush()
                 return
             rich_text, delay, end, console, chunk_size, repeat_key, item_tracker, transcript = item  # type: ignore[misc]
+            effective_delay = adaptive_delay(delay, event_queue.qsize(), len(rich_text.plain))
             _stream_item(
                 rich_text,
-                delay,
+                effective_delay,
                 end,
                 console,
                 chunk_size,

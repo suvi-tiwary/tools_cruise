@@ -1,14 +1,17 @@
 """
-Text, event-stream, and async-stream utilities powered by Rich.
+Text, event-stream, LLM-stream, and async-stream utilities powered by Rich.
 
 Pipeline:
-    str | sync event stream  -> parse_rich_text() -> stream_rich_text()
-    async event stream       -> _stream_async_events() (uses await asyncio.sleep)
+    str                      -> parse_rich_text() -> stream_rich_text()
+    sync LLM/event stream    -> prefetch thread + adaptive queue -> stream_rich_text()
+    async LLM/event stream   -> async prefetch task + adaptive queue -> _stream_async_rich_text()
 """
 
 from __future__ import annotations
 
 import asyncio
+import json
+import queue
 import threading
 import time
 from collections.abc import AsyncIterable, Iterable
@@ -21,20 +24,134 @@ from rich.text import Text
 
 # Prevents interleaved characters when multiple threads or async tasks write at once.
 _output_lock = threading.RLock()
+_STREAM_END = object()
 
 StreamSource = Union[str, dict[str, Any], Iterable[Any], AsyncIterable[Any]]
 
 
+def _extract_from_mapping(data: dict[str, Any]) -> Optional[str]:
+    """Extract text from common LLM / SSE / event dictionary shapes."""
+    # OpenAI / vLLM / LiteLLM JSON chunk: {"choices": [{"delta": {"content": "..."}}]}
+    choices = data.get("choices")
+    if isinstance(choices, list) and choices:
+        first = choices[0]
+        if isinstance(first, dict):
+            delta = first.get("delta")
+            if isinstance(delta, dict) and delta.get("content") is not None:
+                return str(delta["content"])
+            if first.get("text") is not None:
+                return str(first["text"])
+
+    # Standard nested or flat keys (covers Ollama {"message": {"content": ...}}, etc.)
+    for key in ("delta", "message", "text", "content", "token", "response", "output", "data"):
+        if key not in data:
+            continue
+        value = data[key]
+        if value is None:
+            continue
+        if isinstance(value, dict):
+            nested = _extract_from_mapping(value)
+            if nested is not None:
+                return nested
+            continue
+        if isinstance(value, str):
+            return value
+        return str(value)
+
+    return None
+
+
+def _safe_getattr(obj: Any, name: str) -> Any:
+    """Safely read an attribute even if a property (e.g. empty Gemini chunk) raises."""
+    try:
+        return getattr(obj, name)
+    except Exception:
+        return None
+
+
 def extract_event_text(item: Any) -> str:
-    """Extract printable text from a raw chunk or an event dictionary."""
+    """
+    Extract printable text from a string, bytes, dict, or LLM SDK chunk object.
+
+    Supports OpenAI (``choices[0].delta.content``), Gemini (``.text``),
+    Anthropic (``.delta.text``), LangChain (``.content``), Ollama dicts, and SSE lines.
+    """
+    if item is None:
+        return ""
     if isinstance(item, str):
+        if item.startswith("data: "):
+            payload = item[6:].strip()
+            if payload == "[DONE]":
+                return ""
+            if payload.startswith("{"):
+                try:
+                    parsed = json.loads(payload)
+                    if isinstance(parsed, dict):
+                        extracted = _extract_from_mapping(parsed)
+                        return extracted if extracted is not None else ""
+                except json.JSONDecodeError:
+                    pass
         return item
+    if isinstance(item, (bytes, bytearray)):
+        return extract_event_text(item.decode("utf-8", errors="replace"))
     if isinstance(item, dict):
-        for key in ("text", "message", "data", "content", "delta"):
-            value = item.get(key)
-            if value is not None:
-                return str(value)
-    return str(item)
+        extracted = _extract_from_mapping(item)
+        return extracted if extracted is not None else ""
+
+    # OpenAI / LiteLLM chunk objects: chunk.choices[0].delta.content
+    choices = _safe_getattr(item, "choices")
+    if isinstance(choices, (list, tuple)) and choices:
+        first = choices[0]
+        delta = _safe_getattr(first, "delta")
+        if delta is not None:
+            content = _safe_getattr(delta, "content")
+            if content is not None:
+                return str(content)
+            return ""
+        text_val = _safe_getattr(first, "text")
+        return str(text_val) if text_val is not None else ""
+
+    # Anthropic stream delta objects: event.delta.text / event.delta.content
+    delta_obj = _safe_getattr(item, "delta")
+    if delta_obj is not None:
+        if isinstance(delta_obj, str):
+            return delta_obj
+        for attr in ("text", "content"):
+            val = _safe_getattr(delta_obj, attr)
+            if val is not None:
+                return str(val)
+        return ""
+
+    # Gemini (.text) / LangChain (.content) / Ollama response objects (.response / .message)
+    message_obj = _safe_getattr(item, "message")
+    if message_obj is not None:
+        msg_content = _safe_getattr(message_obj, "content")
+        if msg_content is not None:
+            return str(msg_content)
+
+    for attr in ("text", "content", "response", "token"):
+        val = _safe_getattr(item, attr)
+        if isinstance(val, str):
+            return val
+
+    # Unknown SDK control/metadata chunk with no text payload -> skip silently
+    return "" if hasattr(item, "__dict__") else str(item)
+
+
+def adaptive_delay(base_delay: float, backlog: int, chunk_len: int = 1) -> float:
+    """
+    Scale delay dynamically so terminal streaming never falls behind a live LLM.
+
+    - When ``backlog == 0`` (waiting on next token), keeps smooth pacing.
+    - As queued chunks build up, shrinks delay down to 0 so output catches up instantly.
+    """
+    if base_delay <= 0 or backlog >= 6:
+        return 0.0
+    scaled = base_delay / (1.0 + backlog * 1.5)
+    # Prevent a single multi-character token from stalling for hundreds of milliseconds.
+    if chunk_len > 8:
+        scaled = min(scaled, 0.06 / chunk_len)
+    return scaled
 
 
 def parse_rich_text(
@@ -81,7 +198,7 @@ def stream_rich_text(
         raise ValueError("chunk_size must be at least 1")
 
     with _output_lock:
-        if delay == 0:
+        if delay <= 0:
             console.print(rich_text, end=end, highlight=False, soft_wrap=True)
             console.file.flush()
             return
@@ -127,7 +244,7 @@ async def _stream_async_rich_text(
     chunk_size: int,
 ) -> None:
     """Async counterpart of ``stream_rich_text`` using non-blocking ``asyncio.sleep``."""
-    if delay == 0 or (console.legacy_windows and console.file.isatty()):
+    if delay <= 0 or (console.legacy_windows and console.file.isatty()):
         with _output_lock:
             console.print(rich_text, end=end, highlight=False, soft_wrap=True)
             console.file.flush()
@@ -161,6 +278,61 @@ async def _stream_async_rich_text(
             console.file.flush()
 
 
+def _stream_sync_events(
+    events: Iterable[Any],
+    delay: float,
+    style: Optional[str],
+    markup: bool,
+    end: str,
+    chunk_size: int,
+    console: Console,
+    adaptive: bool,
+) -> None:
+    """Prefetch sync LLM/event chunks in a background thread so streaming adds zero fetch lag."""
+    q: queue.Queue[object] = queue.Queue()
+    errors: list[BaseException] = []
+
+    def _producer() -> None:
+        try:
+            for item in events:
+                chunk = extract_event_text(item)
+                if chunk:
+                    q.put(chunk)
+        except BaseException as exc:
+            errors.append(exc)
+        finally:
+            q.put(_STREAM_END)
+
+    worker = threading.Thread(target=_producer, daemon=True, name="stream-cruise-prefetch")
+    worker.start()
+
+    while True:
+        item = q.get()
+        if item is _STREAM_END:
+            break
+        chunk = str(item)
+        effective_delay = (
+            adaptive_delay(delay, q.qsize(), len(chunk)) if adaptive else delay
+        )
+        rich_text = parse_rich_text(chunk, style=style, markup=markup)
+        stream_rich_text(
+            rich_text,
+            delay=effective_delay,
+            end="",
+            console=console,
+            chunk_size=chunk_size,
+        )
+
+    worker.join()
+    if errors:
+        raise errors[0]
+
+    if end:
+        with _output_lock:
+            console.file.write(end)
+            console.file.flush()
+
+
 async def _stream_async_events(
     events: AsyncIterable[Any],
     delay: float,
@@ -169,20 +341,44 @@ async def _stream_async_events(
     end: str,
     chunk_size: int,
     console: Console,
+    adaptive: bool,
 ) -> None:
-    """Consume an async event stream and stream each event chunk without blocking."""
-    async for item in events:
-        chunk = extract_event_text(item)
-        if not chunk:
-            continue
-        rich_text = parse_rich_text(chunk, style=style, markup=markup)
-        await _stream_async_rich_text(
-            rich_text,
-            delay=delay,
-            end="",
-            console=console,
-            chunk_size=chunk_size,
-        )
+    """Prefetch async LLM/event chunks concurrently and stream with adaptive speed."""
+    q: asyncio.Queue[object] = asyncio.Queue()
+
+    async def _producer() -> None:
+        try:
+            async for item in events:
+                chunk = extract_event_text(item)
+                if chunk:
+                    await q.put(chunk)
+        except BaseException as exc:
+            await q.put(exc)
+        finally:
+            await q.put(_STREAM_END)
+
+    producer_task = asyncio.create_task(_producer())
+    try:
+        while True:
+            item = await q.get()
+            if item is _STREAM_END:
+                break
+            if isinstance(item, BaseException):
+                raise item
+            chunk = str(item)
+            effective_delay = (
+                adaptive_delay(delay, q.qsize(), len(chunk)) if adaptive else delay
+            )
+            rich_text = parse_rich_text(chunk, style=style, markup=markup)
+            await _stream_async_rich_text(
+                rich_text,
+                delay=effective_delay,
+                end="",
+                console=console,
+                chunk_size=chunk_size,
+            )
+    finally:
+        await producer_task
 
     if end:
         with _output_lock:
@@ -198,20 +394,14 @@ def stream_text(
     markup: bool = True,
     end: str = "\n",
     chunk_size: int = 1,
+    adaptive: bool = True,
     console: Optional[Console] = None,
 ) -> Optional[Coroutine[Any, Any, None]]:
     """
-    Stream a string, sync event stream, or async event stream in the terminal.
+    Stream a string, sync LLM/event stream, or async LLM/event stream in the terminal.
 
-    Args:
-        text: A string (with optional Rich markup), a sync iterable/generator of
-            text chunks or event dicts, or an async iterable/generator (``await`` it).
-        delay: Pause in seconds between streamed chunks (must be 0 or greater).
-        style: Optional base Rich style applied to the output (e.g. ``"italic green"``).
-        markup: If True, interpret Rich ``[...]`` tags; if False, print brackets literally.
-        end: Text printed after streaming finishes (defaults to a newline).
-        chunk_size: Number of characters written per tick (default 1; increase for faster logs).
-        console: Optional Rich ``Console`` instance (useful for custom output or tests).
+    For live sync/async streams, ``stream_text()`` prefetches upcoming tokens in parallel
+    and uses adaptive speed so it never slows down slow or bursty LLM responses.
     """
     if delay < 0:
         raise ValueError("delay must be non-negative")
@@ -231,28 +421,24 @@ def stream_text(
             end=end,
             chunk_size=chunk_size,
             console=target_console,
+            adaptive=adaptive,
         )
 
-    if isinstance(text, Iterable) and not isinstance(text, (str, bytes, dict)):
-        for item in text:
-            chunk = extract_event_text(item)
-            if not chunk:
-                continue
-            rich_text = parse_rich_text(chunk, style=style, markup=markup)
-            stream_rich_text(
-                rich_text,
-                delay=delay,
-                end="",
-                console=target_console,
-                chunk_size=chunk_size,
-            )
-        if end:
-            with _output_lock:
-                target_console.file.write(end)
-                target_console.file.flush()
+    if isinstance(text, Iterable) and not isinstance(text, (str, bytes, bytearray, dict)):
+        _stream_sync_events(
+            text,
+            delay=delay,
+            style=style,
+            markup=markup,
+            end=end,
+            chunk_size=chunk_size,
+            console=target_console,
+            adaptive=adaptive,
+        )
         return None
 
-    rich_text = parse_rich_text(extract_event_text(text), style=style, markup=markup)
+    extracted = extract_event_text(text)
+    rich_text = parse_rich_text(extracted, style=style, markup=markup)
     stream_rich_text(
         rich_text,
         delay=delay,

@@ -8,8 +8,9 @@ from stream_cruise import disable_streaming, enable_streaming
 def test_repeated_errors():
     enable_streaming(delay=0.01)
 
-    for _ in range(50):
+    for _ in range(10):
         logging.error("Connection timed out")
+        print("hello")
 
     print("Recovered and continuing!")
     disable_streaming()

@@ -69,21 +69,24 @@ import dsa_solver  # all print() and logging inside dsa_solver.py stream too!
 
 ### Fast LLM Streaming (OpenAI, Gemini, Ollama, LangChain)
 
-Pass any sync or async LLM stream directly to `stream_text()`—it extracts tokens automatically, prefetches in parallel, and adapts speed so slow or bursty LLMs never lag behind:
+With `enable_streaming()` turned on, you don't even need `stream_text()`—just pass any AI stream or chunk straight to `print()`:
 
 ```python
-from stream_cruise import stream_text
-
-# Works directly with OpenAI, Gemini, Ollama, LangChain, or SSE streams
-stream_text(llm_stream, delay=0.02, style="cyan")
-```
-
-For `print(token, end="", flush=True)` loops inside `async` apps, pass `background=True`:
-
-```python
+import ollama
 from stream_cruise import enable_streaming
 
-enable_streaming(delay=0.02, background=True)
+enable_streaming(delay=0.02, style="cyan")
+
+stream = ollama.chat(
+    model="gemma3:4b",
+    messages=[
+        {"role": "system", "content": "You are a helpful Python tutor."},
+        {"role": "user", "content": "Explain Python generators in 2 short sentences."},
+    ],
+    stream=True,
+)
+
+print(stream)  # streams cleanly with zero extra lag!
 ```
 
 ---

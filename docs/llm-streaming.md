@@ -7,38 +7,33 @@ When an AI model (like **Ollama**, **OpenAI**, or **Gemini**) sends a reply bit 
 1. **Messy data:** Different AI tools send words wrapped inside objects or nested dictionaries (`{"message": {"content": "Hi"}}`), not plain strings.
 2. **Extra lag:** Printing characters slowly one-by-one can pause your code and make the AI feel even slower.
 
-**`stream-cruise` solves both automatically:**
-- It pulls the real text out of **Ollama**, **OpenAI**, **Gemini**, **Anthropic**, **LangChain**, and **SSE** chunks for you.
+**`stream-cruise` solves both automatically with `enable_streaming()`:**
+- Put `enable_streaming()` **once** at the top of your file—then just use normal **`print(stream)`** or **`print(chunk, end="")`**.
+- It pulls the real text out of **Ollama**, **OpenAI**, **Gemini**, **Anthropic**, **LangChain**, and **SSE** chunks automatically.
 - It fetches upcoming AI tokens in the background and speeds up automatically if tokens arrive in a burst, so it never slows down your model.
 
 ---
 
-## 1. Stream Directly from Local Ollama (`gemma3:4b`)
+## 1. Simple Ollama (`gemma3:4b`) with `enable_streaming()`
 
-Pass your Ollama stream straight into `stream_text()`—no extra adapter code needed:
+No `stream_text()` calls needed—just turn on `enable_streaming()` once and pass the stream straight to `print()`:
 
 ```python
-import json
-import urllib.request
-from stream_cruise import stream_text
+import ollama
+from stream_cruise import enable_streaming
 
-def ollama_stream(prompt, model="gemma3:4b"):
-    body = json.dumps({
-        "model": model,
-        "messages": [{"role": "user", "content": prompt}],
-        "stream": True,
-    }).encode("utf-8")
+enable_streaming(delay=0.02, style="cyan")
 
-    req = urllib.request.Request(
-        "http://127.0.0.1:11434/api/chat",
-        data=body,
-        headers={"Content-Type": "application/json"},
-    )
-    with urllib.request.urlopen(req) as res:
-        for line in res:
-            yield json.loads(line)
+stream = ollama.chat(
+    model="gemma3:4b",
+    messages=[
+        {"role": "system", "content": "You are a helpful Python tutor."},
+        {"role": "user", "content": "Explain Python generators in 2 short sentences."},
+    ],
+    stream=True,
+)
 
-stream_text(ollama_stream("Explain Python generators in 2 sentences."), delay=0.02, style="cyan")
+print(stream)
 ```
 
 <div class="sc-output-wrap" data-delay="22" data-stream="[cyan]Python generators are special functions that produce values one at a time using yield instead of storing everything in memory.[/cyan]">
@@ -58,26 +53,17 @@ stream_text(ollama_stream("Explain Python generators in 2 sentences."), delay=0.
 
 ## 2. Works with OpenAI, Gemini & LangChain Too
 
-Pass the response stream from any AI SDK directly to `stream_text()`:
-
-```python
-from stream_cruise import stream_text
-
-# OpenAI / Gemini / LangChain / SSE streams all work the same way:
-stream_text(llm_stream, delay=0.02, style="cyan")
-```
-
----
-
-## 3. Using `print()` Inside an AI Token Loop
-
-If your code already prints tokens in a `for` loop, turn on `background=True` so printing never blocks your AI loop:
+With `enable_streaming()` turned on, both `print(llm_stream)` and `for chunk in llm_stream: print(chunk, end="")` work automatically:
 
 ```python
 from stream_cruise import enable_streaming
 
 enable_streaming(delay=0.02, background=True, style="cyan")
 
-for token in ai_tokens:
-    print(token, end="", flush=True)
+# Either print the whole stream directly:
+print(llm_stream)
+
+# Or print each chunk inside a loop (no chunk.choices[0].delta.content needed!):
+for chunk in llm_stream:
+    print(chunk, end="", flush=True)
 ```

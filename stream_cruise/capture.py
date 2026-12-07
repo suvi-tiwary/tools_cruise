@@ -12,6 +12,7 @@ Pipeline:
 from __future__ import annotations
 
 import atexit
+import builtins
 import io
 import logging
 import queue
@@ -21,13 +22,21 @@ import time
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Iterator, Optional, TextIO
+from typing import Any, Callable, Iterator, Optional, TextIO
 
 from rich.console import Console
 from rich.text import Text
 
 from stream_cruise.share import infer_user_command, record_turn
-from stream_cruise.streamer import adaptive_delay, parse_rich_text, stream_rich_text
+from stream_cruise.streamer import (
+    adaptive_delay,
+    extract_event_text,
+    is_live_stream,
+    is_llm_chunk,
+    parse_rich_text,
+    stream_rich_text,
+    stream_text,
+)
 
 _LOG_LEVEL_STYLES = {
     logging.DEBUG: "dim cyan",
@@ -130,11 +139,12 @@ class _RepeatTracker:
 
 @dataclass
 class _StreamingSession:
-    """Stores original stdout, stderr, logging, repeat tracker, and transcript state."""
+    """Stores original stdout, stderr, print, logging, repeat tracker, and transcript state."""
 
     console: Console
     original_stdout: TextIO
     original_stderr: TextIO
+    original_print: Callable[..., None]
     original_log_level: int
     repeat_tracker: _RepeatTracker
     user_label: str
@@ -448,6 +458,7 @@ def enable_streaming(
 
         original_stdout = sys.stdout
         original_stderr = sys.stderr
+        original_print = builtins.print
         raw_console = Console(file=original_stdout)
         transcript: list[str] = []
         repeat_tracker = _RepeatTracker(
@@ -509,6 +520,39 @@ def enable_streaming(
                 transcript=transcript,
             )
 
+            def _smart_print(*args: Any, sep: str = " ", end: str = "\n", file: Optional[TextIO] = None, flush: bool = False) -> None:
+                if file is None and len(args) == 1:
+                    arg = args[0]
+                    if is_live_stream(arg):
+                        def _recorded_items():
+                            for item in arg:
+                                chunk = extract_event_text(item)
+                                if chunk:
+                                    transcript.append(chunk)
+                                    yield chunk
+
+                        stream_text(
+                            _recorded_items(),
+                            delay=delay,
+                            style=style,
+                            markup=markup,
+                            end=end,
+                            chunk_size=chunk_size,
+                            console=raw_console,
+                        )
+                        if end:
+                            transcript.append(end)
+                        return
+                    if is_llm_chunk(arg):
+                        extracted = extract_event_text(arg)
+                        if not extracted and end == "":
+                            return
+                        original_print(extracted, end=end, flush=flush)
+                        return
+                original_print(*args, sep=sep, end=end, file=file, flush=flush)
+
+            builtins.print = _smart_print  # type: ignore[assignment]
+
         if capture_stderr:
             sys.stderr = _StreamingWriter(
                 target=original_stderr,
@@ -527,6 +571,7 @@ def enable_streaming(
             console=raw_console,
             original_stdout=original_stdout,
             original_stderr=original_stderr,
+            original_print=original_print,
             original_log_level=original_log_level,
             repeat_tracker=repeat_tracker,
             user_label=infer_user_command(label),
@@ -554,6 +599,7 @@ def disable_streaming() -> None:
         _active_session = None
 
         if session.capture_stdout:
+            builtins.print = session.original_print
             sys.stdout = session.original_stdout
         if session.capture_stderr:
             sys.stderr = session.original_stderr

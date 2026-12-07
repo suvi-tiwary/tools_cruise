@@ -14,7 +14,7 @@ import json
 import queue
 import threading
 import time
-from collections.abc import AsyncIterable, Iterable
+from collections.abc import AsyncIterable, Iterable, Iterator
 from typing import Any, Coroutine, Optional, Union
 
 from rich.console import Console
@@ -136,6 +136,24 @@ def extract_event_text(item: Any) -> str:
 
     # Unknown SDK control/metadata chunk with no text payload -> skip silently
     return "" if hasattr(item, "__dict__") else str(item)
+
+
+_LLM_DICT_KEYS = frozenset(("choices", "delta", "message", "response", "token"))
+_LLM_ATTRS = ("choices", "delta", "message", "text", "content", "response", "token")
+
+
+def is_live_stream(obj: Any) -> bool:
+    """Return True if ``obj`` is a generator/iterator stream (not a list, tuple, dict, or str)."""
+    return isinstance(obj, Iterator) and not isinstance(obj, (str, bytes, bytearray))
+
+
+def is_llm_chunk(obj: Any) -> bool:
+    """Return True if ``obj`` looks like a single LLM/event chunk dict or SDK object."""
+    if isinstance(obj, dict):
+        return any(key in obj for key in _LLM_DICT_KEYS)
+    if isinstance(obj, (str, bytes, bytearray, int, float, bool, list, tuple, set, dict)):
+        return False
+    return any(_safe_getattr(obj, attr) is not None for attr in _LLM_ATTRS)
 
 
 def adaptive_delay(base_delay: float, backlog: int, chunk_len: int = 1) -> float:

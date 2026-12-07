@@ -26,7 +26,7 @@
 
 **`stream-cruise`** makes Python terminal output appear smoothly character-by-character with colors and font styles—like an AI chat interface.
 
-Add **one line** at the top of your main file (`main.py`), and every `print()`, Python system log, event stream, and time/space benchmark across your project streams automatically.
+Add **one line** at the top of your main file (`main.py`), and every `print()`, Python system log, LLM stream, time/space check, and shareable report across your project works automatically.
 
 ---
 
@@ -66,15 +66,34 @@ import hello       # hello.py has only print("Hello World") -> streams in cyan!
 import dsa_solver  # all print() and logging inside dsa_solver.py stream too!
 ```
 
+### Fast LLM Streaming (OpenAI, Gemini, Ollama, LangChain)
+
+Pass any sync or async LLM stream directly to `stream_text()`—it extracts tokens automatically, prefetches in parallel, and adapts speed so slow or bursty LLMs never lag behind:
+
+```python
+from stream_cruise import stream_text
+
+# Works directly with OpenAI, Gemini, Ollama, LangChain, or SSE streams
+stream_text(llm_stream, delay=0.02, style="cyan")
+```
+
+For `print(token, end="", flush=True)` loops inside `async` apps, pass `background=True`:
+
+```python
+from stream_cruise import enable_streaming
+
+enable_streaming(delay=0.02, background=True)
+```
+
 ---
 
-## Explore Features & Examples
+## Explore Features & Documentation
 
 | Tab | What's Inside | Link |
 |---|---|---|
 | **Getting Started** | Install, whole-codebase `main.py` setup, and `stream-text` CLI | [Getting Started →](https://suvi-tiwary.github.io/tools_cruise/getting-started/) |
 | **Logs & Examples** | System logs & `print()`, **collapsed `x50` repeated errors**, `stream_output()`, and `stream_text()` | [Logs & Examples →](https://suvi-tiwary.github.io/tools_cruise/examples/) |
-| **Different Streaming** | **LLM streams (OpenAI, Gemini, Ollama)**, async streams (`background=True`), `measure()` time & space, and `export_terminal(last=5)` | [Different Streaming →](https://suvi-tiwary.github.io/tools_cruise/streaming/) |
+| **Different Streaming** | **LLM streams**, async streams (`background=True`), `measure()` time & space, and **`export_terminal(last=5)`** (`TERMINAL_REPORT.md`) | [Different Streaming →](https://suvi-tiwary.github.io/tools_cruise/streaming/) |
 
 ## License
 

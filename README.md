@@ -17,6 +17,7 @@
   <a href="https://suvi-tiwary.github.io/tools_cruise/getting-started/">Getting Started</a> ·
   <a href="https://suvi-tiwary.github.io/tools_cruise/examples/">Logs &amp; Examples</a> ·
   <a href="https://suvi-tiwary.github.io/tools_cruise/streaming/">Different Streaming</a> ·
+  <a href="https://suvi-tiwary.github.io/tools_cruise/llm-streaming/">LLM Streaming</a> ·
   <a href="https://pypi.org/project/stream-cruise/">PyPI</a>
 </p>
 
@@ -93,7 +94,8 @@ enable_streaming(delay=0.02, background=True)
 |---|---|---|
 | **Getting Started** | Install, whole-codebase `main.py` setup, and `stream-text` CLI | [Getting Started →](https://suvi-tiwary.github.io/tools_cruise/getting-started/) |
 | **Logs & Examples** | System logs & `print()`, **collapsed `x50` repeated errors**, `stream_output()`, and `stream_text()` | [Logs & Examples →](https://suvi-tiwary.github.io/tools_cruise/examples/) |
-| **Different Streaming** | **LLM streams**, async streams (`background=True`), `measure()` time & space, and **`export_terminal(last=5)`** (`TERMINAL_REPORT.md`) | [Different Streaming →](https://suvi-tiwary.github.io/tools_cruise/streaming/) |
+| **Different Streaming** | Event streams, async streams (`background=True`), `measure()` time & space, and `export_terminal(last=5)` | [Different Streaming →](https://suvi-tiwary.github.io/tools_cruise/streaming/) |
+| **LLM Streaming** | Direct fast streaming from Ollama (`gemma3:4b`), OpenAI, Gemini, LangChain, and SSE | [LLM Streaming →](https://suvi-tiwary.github.io/tools_cruise/llm-streaming/) |
 
 ## License
 

@@ -28,9 +28,17 @@ Add **one line** at the top of your main file (`main.py`), and every `print()`, 
 
     ---
 
-    Use event streams, non-blocking `asyncio` streams, and `measure()` time & space stats.
+    Event streams, non-blocking `asyncio` streams, `measure()` time & space, and shareable reports.
 
     [:octicons-arrow-right-24: Different Streaming](streaming.md)
+
+-   :material-robot:{ .lg .middle } **LLM Streaming**
+
+    ---
+
+    Stream replies directly from Ollama, OpenAI, Gemini, or LangChain with zero extra lag.
+
+    [:octicons-arrow-right-24: LLM Streaming](llm-streaming.md)
 
 </div>
 

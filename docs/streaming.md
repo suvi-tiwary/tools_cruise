@@ -1,31 +1,20 @@
 # Different Streaming
 
-## 1. LLM & Event Streams (OpenAI, Gemini, Ollama, LangChain)
+## 1. Event Streams
 
-Pass any LLM stream or generator directly to `stream_text()`. It extracts tokens automatically from OpenAI chunks, Gemini `.text`, Ollama nested dicts, LangChain `.content`, and SSE `data:` lines—while prefetching in parallel and adapting speed so slow or bursty LLMs never lag behind:
+**Why use it:** Sometimes your code sends small updates step by step (like `"Step 1: Loading..."`, `"Step 2: Ready!"`) instead of one big message. Pass any generator or event dictionary directly to `stream_text()` and each update prints the moment it arrives:
 
-=== "OpenAI / Gemini / Ollama"
+```python
+from stream_cruise import stream_text
 
-    ```python
-    from stream_cruise import stream_text
+def events():
+    yield {"message": "[bold yellow]Step 1:[/bold yellow] Connecting...\n"}
+    yield {"message": "[bold green]Step 2:[/bold green] Connected!"}
 
-    # Works directly with OpenAI, Gemini, Ollama, or any generator!
-    stream_text(llm_stream, delay=0.02, style="cyan")
-    ```
+stream_text(events(), delay=0.02)
+```
 
-=== "Custom Event Dicts"
-
-    ```python
-    from stream_cruise import stream_text
-
-    def events():
-        yield {"message": "[bold yellow]Step 1:[/bold yellow] Connecting...\n"}
-        yield {"message": "[bold green]Step 2:[/bold green] Connected!"}
-
-    stream_text(events(), delay=0.02)
-    ```
-
-<div class="sc-output-wrap" data-delay="24" data-stream="[bold cyan]Hello from OpenAI / Gemini / Ollama![/bold cyan]\n[bold yellow]Step 1:[/bold yellow] Connecting...\n[bold green]Step 2:[/bold green] Connected!">
+<div class="sc-output-wrap" data-delay="26" data-stream="[bold yellow]Step 1:[/bold yellow] Connecting...\n[bold green]Step 2:[/bold green] Connected!">
   <div class="sc-output-bar">
     <div class="sc-output-dots">
       <span class="sc-dot sc-dot-red"></span>
@@ -42,7 +31,7 @@ Pass any LLM stream or generator directly to `stream_text()`. It extracts tokens
 
 ## 2. Async Streams
 
-Use `background=True` inside `enable_streaming()` so `print()` and `logging` inside `async def` functions stream without blocking `await asyncio.sleep(...)`, or `await stream_text()` on an async generator:
+**Why use it:** In `async` programs (`asyncio`), normal character-by-character pauses would freeze other tasks running at the same time. Turn on `background=True` or use `await stream_text(...)` so your async tasks keep running smoothly:
 
 === "Async print() & logs"
 
@@ -91,7 +80,7 @@ Use `background=True` inside `enable_streaming()` so `print()` and `logging` ins
 
 ## 3. Time & Space (`measure`)
 
-Track how much **time** (`us`, `ms`, `s`) and **memory space** (`B`, `KB`, `MB`) a DSA problem, install step, or any code block uses—and stream the result cleanly:
+**Why use it:** Great for DSA questions, scripts, or installs when you want to see how fast your code ran and how much memory it used—without writing timers manually:
 
 === "Decorator (`@measure`)"
 
@@ -135,16 +124,13 @@ Track how much **time** (`us`, `ms`, `s`) and **memory space** (`B`, `KB`, `MB`)
 
 ---
 
-## 4. Shareable Terminal Docs (`export_terminal` / `--share`)
+## 4. Shareable Terminal Reports (`export_terminal`)
 
-Every run using `enable_streaming()` or `stream-text --capture` is saved cleanly (with colors/ANSI codes stripped and **User / Command** separated from **Output**). Export your last 5 runs into a clean Markdown README ready for **ChatGPT** or **teammates**:
+**Why use it:** Copying raw terminal output into ChatGPT or sending it to teammates is messy. `export_terminal(last=5)` saves your last 5 runs into a clean `TERMINAL_REPORT.md` file with **User / Command** separated from **Output**:
 
 === "CLI (`--share`)"
 
     ```bash
-    # Capture any command cleanly
-    stream-text --capture "python app.py"
-
     # Export your previous 5 runs to TERMINAL_REPORT.md
     stream-text --share 5
     ```
